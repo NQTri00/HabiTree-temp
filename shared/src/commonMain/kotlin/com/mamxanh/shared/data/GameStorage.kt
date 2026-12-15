@@ -13,6 +13,9 @@ class GameStorage(
         }
     }
 
+    /** Wake localized UI observers (TaskListViewModel, LiveDataVersion screens, etc.) on language switch. */
+    fun notifyLocaleChanged() = changed()
+
     fun backup(
         appVersion: String,
         createdAt: Long,

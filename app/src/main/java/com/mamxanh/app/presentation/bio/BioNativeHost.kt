@@ -61,8 +61,12 @@ import org.koin.compose.koinInject
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     val activeLanguage = AppLanguageController.activeLanguage
-    LaunchedEffect(activeLanguage) {
-        if (!world.loading) {
+    var previousLanguage by remember { mutableStateOf(activeLanguage) }
+    LaunchedEffect(activeLanguage, storage) {
+        if (previousLanguage != activeLanguage) {
+            previousLanguage = activeLanguage
+            storage.notifyLocaleChanged()
+        } else if (!world.loading) {
             try {
                 refresh()
             } catch (cancelled: CancellationException) {
