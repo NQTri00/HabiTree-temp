@@ -1,0 +1,11 @@
+# Step 2: Build, Real Emulator Motion Verification & GitHub Release
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Verify the tuned native Kotlin Legendary rigs with fresh localization tests, single-worker Gradle build + tests + APK signing checks, real Android `Small_Phone` emulator multi-frame captures + pixel-diff motion heatmaps confirming calmer half-speed motion and 1 blink / 3s on Crucible, then commit, push, and publish the single newest GitHub release.
+
+## Checklist
+
+- [x] **2.1:** Check RAM, run `tools/localization` tests (`18/18 OK`), run single-worker Gradle (`ktlintFormat ktlintCheck verifyArchitecture :core-domain:test :core-data:test :app:testDebugUnitTest :shared:testAndroidHostTest :app:lintDebug :app:assembleDebug :app:assembleFullAccess`), stop Gradle daemon, and verify both APKs (`zipalign -c 4`, `apksigner verify`). (Verified: `FreeRAM_GB=4.76`; `18/18 OK` in `2.212s`; Gradle `BUILD SUCCESSFUL` in `4m 40s` / 1404 tasks; Gradle daemon stopped; both `app-debug.apk` and `app-fullAccess.apk` passed `zipalign -c 4` and `apksigner verify` exit `0`.)
+- [x] **2.2 (REAL Emulator Verification):** Boot `Small_Phone` emulator, install fresh `app-fullAccess.apk`, launch `com.mamxanh.app.fullaccess`, capture multi-frame screenshots + pixel-diff motion heatmaps for `crucible` (including 4 frames across 3.6s to verify calm 1-blink/3s cadence), `tideweaver`, and `bamboo` into `E:\Workspace\habitree-architecture-evidence\emulator-native-rigs-v2\`, visually inspect PNGs via `read_file`, and stop emulator cleanly. (Verified on `Small_Phone`: `app-fullAccess.apk` installed `INSTALL_EXIT=0`, cold launch `Status: ok`; settled 1s motion heatmaps visually inspected via `read_file`: `crucible_v2_settled` `active_px=61,186` down from `99,440` with static rock base and zero rapid crystal blink, `tideweaver_v2_settled` `active_px=42,863 / mean_active=41.1` down from `60,465 / 55.9` with static coral/rock base; emulator stopped cleanly.)
+- [ ] **2.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-native-rigs-2569e8bb` and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`, and report verified results + links.

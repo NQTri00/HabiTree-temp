@@ -42,6 +42,9 @@ import android.graphics.Color as AndroidColor
 
 private const val CRUC_W = 900f
 private const val CRUC_RAD_TO_DEG = (180.0 / PI).toFloat()
+private const val CRUC_TIME_SCALE = 0.5f
+private const val CRUC_BLINK_PERIOD_REAL_SEC = 3.0f
+private const val CRUC_BLINK_WINDOW_REAL_SEC = 0.75f
 
 private data class CrucBushSpec(
     val key: String,
@@ -484,7 +487,8 @@ internal fun CrucibleRigCanvas(
     LaunchedEffect(sim) {
         while (true) {
             withFrameNanos { now ->
-                val dt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.045f)
+                val rawDt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.045f)
+                val dt = rawDt * CRUC_TIME_SCALE
                 lastNanos = now
                 sim.step(dt, windStrength, stage)
                 frameNanos = now
@@ -661,7 +665,8 @@ private fun drawCrucGlow(
     style: String,
 ) {
     if (alpha <= 0.005f) return
-    val pulse = 0.80f + 0.20f * sin(t * 2.3f + cx * 0.01f)
+    val realT = t / CRUC_TIME_SCALE
+    val pulse = 0.90f + 0.10f * sin(realT * (2f * PI.toFloat() / CRUC_BLINK_PERIOD_REAL_SEC) + cx * 0.01f)
     val a = min(1f, alpha * pulse)
     val colors =
         when (style) {
@@ -787,9 +792,17 @@ private fun drawCrucSparkle(
     t: Float,
     phase: Float,
     alpha: Float,
+    slotCount: Int = 1,
+    slotIndex: Int = 0,
 ) {
-    val wave = max(0f, sin(t * 1.85f + phase)).toDouble().pow(8.0).toFloat()
-    if (wave < 0.04f || alpha <= 0.01f) return
+    val realT = t / CRUC_TIME_SCALE
+    val cycleSec = CRUC_BLINK_PERIOD_REAL_SEC * max(1, slotCount)
+    val phaseOff = if (slotCount > 1) slotIndex * CRUC_BLINK_PERIOD_REAL_SEC else (phase % CRUC_BLINK_PERIOD_REAL_SEC)
+    val localSec = (realT + phaseOff) % cycleSec
+    if (localSec > CRUC_BLINK_WINDOW_REAL_SEC || alpha <= 0.01f) return
+    val sWave = sin((localSec / CRUC_BLINK_WINDOW_REAL_SEC) * PI.toFloat())
+    val wave = sWave * sWave
+    if (wave < 0.04f) return
     val s = size * (0.55f + 0.65f * wave)
     val a = (wave * alpha * 0.92f * 255f).toInt().coerceIn(0, 255)
     c.save()
@@ -819,8 +832,8 @@ private fun drawCrucFlameLick(
     windBias: Float,
 ) {
     if (alpha <= 0.01f) return
-    val flick = 0.75f + 0.30f * sin(t * 5.8f + phase)
-    val sway = sin(t * 4.2f + phase) * 5.5f + windBias * 14f
+    val flick = 0.82f + 0.18f * sin(t * 2.2f + phase)
+    val sway = sin(t * 2.4f + phase) * 5.5f + windBias * 14f
     val fh = h * flick
     sim.addPaint.shader =
         LinearGradient(
@@ -1034,8 +1047,9 @@ private fun renderCrucStage(
         val crx = x0 + sp.w * sp.cnx
         val cry = y0 + h * sp.cny
         drawCrucGlow(c, sim, crx, cry, sp.crRad, sp.crRad, t + 0.45f, alpha * (0.44f + 0.20f * prog), "crystal")
-        drawCrucSparkle(c, sim, crx + 5f, cry - 12f, 14f + 5f * prog, t, 0.7f, alpha * (0.78f + 0.18f * prog))
-        if (sp.dualSpark) drawCrucSparkle(c, sim, crx - 13f, cry + 5f, 12f + 3f * prog, t, 2.5f, alpha * 0.84f)
+        val intSlots = if (sp.dualSpark) 2 else 1
+        drawCrucSparkle(c, sim, crx + 5f, cry - 12f, 14f + 5f * prog, t, 0.7f, alpha * (0.78f + 0.18f * prog), intSlots, 0)
+        if (sp.dualSpark) drawCrucSparkle(c, sim, crx - 13f, cry + 5f, 12f + 3f * prog, t, 2.5f, alpha * 0.84f, intSlots, 1)
         if (st >=
             7
         ) {
@@ -1301,12 +1315,12 @@ private fun renderCrucStage(
     c.restore()
 
     val activeCrystals = if (st == 10 && r.s3Crystals.size >= 3) listOf(r.s3Crystals[1], r.s3Crystals[2]) else r.s3Crystals
-    for (fc in activeCrystals) {
+    activeCrystals.forEachIndexed { cIdx, fc ->
         val fxX = fc.x + xf.dx * 0.35f
         val fxY = fc.y + sin(t * 1.35f + fc.phase) * 7.5f
         drawCrucGlow(c, sim, fxX, fxY, 52f, 52f, t + fc.phase, alpha * 0.90f, "crystal")
         drawCrucSprite(c, pack.bitmaps[fc.key], sim, fxX, fxY, fc.w, angle = sin(t * 0.95f + fc.phase) * 0.07f, alpha = alpha)
-        drawCrucSparkle(c, sim, fxX + 2f, fxY - 6f, 15f, t, fc.phase, alpha)
+        drawCrucSparkle(c, sim, fxX + 2f, fxY - 6f, 15f, t, fc.phase, alpha, slotCount = activeCrystals.size, slotIndex = cIdx)
     }
 
     drawCrucGlow(c, sim, r.s3BaseCx - 8f, r.s3BaseBot - bh * 0.24f, 265f, 86f, t, alpha * (0.80f + 0.20f * lvl), "lava")
@@ -1336,7 +1350,7 @@ private fun renderCrucParticles(
     if (moteWeight > 0.02f) {
         for (m in sim.motes) {
             val p = (m.life / m.maxLife).coerceIn(0f, 1f)
-            val tw = 0.55f + 0.45f * sin(sim.time * 4.5f + m.phase)
+            val tw = 0.65f + 0.35f * sin(sim.time * 1.4f + m.phase)
             val a = sin(p * PI.toFloat()) * tw * 0.80f * moteWeight
             if (a <= 0.02f) continue
             sim.addPaint.shader = null

@@ -37,6 +37,7 @@ import android.graphics.Color as AndroidColor
 private const val BAMBOO_CANVAS = 900f
 private const val BEND_SLICES = 14
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
+private const val BAMBOO_TIME_SCALE = 0.5f
 
 private data class BambooAnchor(
     val ax: Float,
@@ -221,6 +222,7 @@ private class BambooSimulation(
     val dstRect = RectF()
     val dropPath = Path()
     var simTime = 0f
+    var lastStepDt = 0.008f
 
     init {
         var seq = 0
@@ -302,6 +304,7 @@ private class BambooSimulation(
         dt: Float,
         windScale: Float,
     ): Float {
+        lastStepDt = dt
         simTime += dt
         val windStrength = (windScale * 0.45f).coerceIn(0f, 1.25f)
         val windOffset = sampleWind(simTime, 0f, windStrength) * 260f
@@ -507,12 +510,13 @@ internal fun BambooRigCanvas(
     LaunchedEffect(sim) {
         while (true) {
             withFrameNanos { now ->
-                val dt =
+                val rawDt =
                     if (lastNanos == 0L) {
                         0.016f
                     } else {
                         ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
                     }
+                val dt = rawDt * BAMBOO_TIME_SCALE
                 lastNanos = now
                 latestWindOffset = sim.step(dt, windScale).toRawBits().toLong()
                 frameNanos = now
@@ -597,7 +601,7 @@ private fun renderBambooFrame(
         drawBambooStage(c, pack, sim, stageB, ease, 0.92f + 0.08f * ease, t, windOffset, drawBase = true, drawLip = true)
     }
 
-    drawBambooDripsAndGold(c, sim, 0.016f, t, windOffset, fxScaleNow)
+    drawBambooDripsAndGold(c, sim, sim.lastStepDt, t, windOffset, fxScaleNow)
 }
 
 private fun drawBambooBase(

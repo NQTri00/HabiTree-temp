@@ -39,6 +39,7 @@ private const val TIDE_W = 900f
 private const val TIDE_CX = 450f
 private const val TIDE_GY = 825f
 private const val TIDE_RAD_TO_DEG = (180.0 / PI).toFloat()
+private const val TIDE_TIME_SCALE = 0.5f
 
 private data class TideBushMeta(
     val id: String,
@@ -676,7 +677,8 @@ internal fun TideweaverRigCanvas(
     LaunchedEffect(sim) {
         while (true) {
             withFrameNanos { now ->
-                val dt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.04f)
+                val rawDt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.04f)
+                val dt = rawDt * TIDE_TIME_SCALE
                 lastNanos = now
                 sim.step(dt, windStrength, growth)
                 frameNanos = now
