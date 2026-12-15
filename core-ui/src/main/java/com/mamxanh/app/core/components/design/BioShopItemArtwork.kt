@@ -34,9 +34,6 @@ private val SHOP_ITEM_IDS =
         "fertilizer",
         "fertilizer_rich",
         "fertilizer_premium",
-        "tree_ribbon",
-        "tree_flowers",
-        "tree_lantern",
     )
 
 /**
@@ -111,11 +108,6 @@ private fun BioShopItemArtworkPreview() {
             BioShopItemArtwork("fertilizer", Modifier.size(AppDimensions.Dp76))
             BioShopItemArtwork("fertilizer_rich", Modifier.size(AppDimensions.Dp76))
             BioShopItemArtwork("fertilizer_premium", Modifier.size(AppDimensions.Dp76))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
-            BioShopItemArtwork("tree_ribbon", Modifier.size(AppDimensions.Dp76))
-            BioShopItemArtwork("tree_flowers", Modifier.size(AppDimensions.Dp76))
-            BioShopItemArtwork("tree_lantern", Modifier.size(AppDimensions.Dp76))
         }
     }
 }

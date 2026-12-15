@@ -130,13 +130,6 @@ private val productionCatalog get() =
             4500,
         ),
         Species(
-            "ferrovine",
-            AppText.text(TextKey.SpeciesFerrovineName),
-            "💠",
-            AppText.text(TextKey.SpeciesFerrovineDesc),
-            4500,
-        ),
-        Species(
             "tideweaver",
             AppText.text(TextKey.SpeciesTideweaverName),
             "🌊",

@@ -1175,9 +1175,6 @@
     <string name="species_bamboo_name" formatted="false">Gilded Ink-Brush Bamboo</string>
     <string name="species_bamboo_desc" formatted="false">Ink-brush bamboo stalks gleaming with gilded strokes</string>
     <string name="palette_bamboo_name" formatted="false">Gilded ink gold</string>
-    <string name="species_ferrovine_name" formatted="false">Biomechanical Ferro-Vine</string>
-    <string name="species_ferrovine_desc" formatted="false">Luminous crystal circuits twining through a biomechanical vine</string>
-    <string name="palette_ferrovine_name" formatted="false">Crystal cyan</string>
     <string name="species_tideweaver_name" formatted="false">Leviathan Tide-Weaver</string>
     <string name="species_tideweaver_desc" formatted="false">Braided ocean tides and glowing jellyfish drifting around a coral crown</string>
     <string name="palette_tideweaver_name" formatted="false">Oceanic tide blue</string>

@@ -132,16 +132,6 @@ private val plantPalettes =
                 deep = Color(0xFF4D4026),
                 muted = Color(0xFF6B614D),
             ),
-        "ferrovine" to
-            namedPlantPalette(
-                TextKey.PaletteFerrovineName,
-                hue = 195f,
-                accent = Color(0xFFBDE2EE),
-                soft = Color(0xFFDFEFF5),
-                bg = Color(0xFFE4ECF0),
-                deep = Color(0xFF2B5263),
-                muted = Color(0xFF566973),
-            ),
         "tideweaver" to
             namedPlantPalette(
                 TextKey.PaletteTideweaverName,

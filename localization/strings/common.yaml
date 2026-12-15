@@ -4929,24 +4929,6 @@ palette_bamboo_name:
   en: Gilded ink gold
   canonical: false
   source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
-species_ferrovine_name:
-  order: 1153
-  vi: Dây Leo Cơ Sinh Học
-  en: Biomechanical Ferro-Vine
-  canonical: false
-  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
-species_ferrovine_desc:
-  order: 1154
-  vi: Mạch tinh thể phát sáng quấn quanh thân cổ thụ cơ sinh
-  en: Luminous crystal circuits twining through a biomechanical vine
-  canonical: false
-  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
-palette_ferrovine_name:
-  order: 1155
-  vi: Sắc tinh thể cơ sinh
-  en: Crystal cyan
-  canonical: false
-  source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
 species_tideweaver_name:
   order: 1156
   vi: Hải Thụ Dệt Triều

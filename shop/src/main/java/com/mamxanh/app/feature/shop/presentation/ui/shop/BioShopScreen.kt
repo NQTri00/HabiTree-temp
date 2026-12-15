@@ -32,9 +32,8 @@ fun BioShopScreen(
         listOf(
             "seeds" to stringResource(R.string.copy_hat_giong_f02257),
             "care" to stringResource(R.string.copy_cham_soc_7b7df6),
-            "accessories" to stringResource(R.string.copy_phu_kien_0852d7),
         ),
-        tab,
+        if (tab == "care") "care" else "seeds",
         onTab,
     )
     if (shoppingTree !=
@@ -61,14 +60,6 @@ fun BioShopScreen(
             }
             BioTextAction(stringResource(R.string.copy_ve_cay_b033ce), { onTree(shoppingTree.id) }, "next")
         }
-    }
-    if (tab == "accessories") {
-        Bt(
-            stringResource(R.string.copy_chon_mot_mon_deo_ngay_cho_cay_32c723),
-            Modifier.padding(top = AppDimensions.Dp4, bottom = AppDimensions.Dp3),
-            size = AppTypography.SIZE_12,
-            tint = bp.muted,
-        )
     }
     if (itemCount >
         0

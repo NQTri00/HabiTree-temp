@@ -156,7 +156,6 @@ private fun HomeQuickActions(onAction: (HomeScreenAction) -> Unit) {
         listOf(
             Triple("plus", stringResource(R.string.copy_them_viec_c371c2), HomeScreenAction.AddTask),
             Triple("garden", stringResource(R.string.copy_gieo_cay_31adde), HomeScreenAction.BrowseSeeds),
-            Triple("spark", stringResource(R.string.copy_phu_kien_0852d7), HomeScreenAction.BrowseAccessories),
         ).forEach { (icon, title, action) ->
             Column(
                 Modifier

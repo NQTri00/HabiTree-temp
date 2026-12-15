@@ -1499,12 +1499,33 @@ html.habitree-embed, body.habitree-embed {
   height: 100vh !important;
   overflow: hidden !important;
   background: transparent !important;
+  background-color: transparent !important;
 }
 body.habitree-embed * {
   visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.habitree-embed button,
+body.habitree-embed input,
+body.habitree-embed label,
+body.habitree-embed header,
+body.habitree-embed footer,
+body.habitree-embed .controls,
+body.habitree-embed .panel,
+body.habitree-embed .toolbar,
+body.habitree-embed .hint,
+body.habitree-embed .hint-pill,
+body.habitree-embed [class*="bar"],
+body.habitree-embed [class*="ctrl"],
+body.habitree-embed [class*="pill"],
+body.habitree-embed [class*="badge"],
+body.habitree-embed [class*="toggle"] {
+  display: none !important;
 }
 body.habitree-embed #rig {
+  display: block !important;
   visibility: visible !important;
+  opacity: 1 !important;
   position: fixed !important;
   inset: 0 !important;
   width: 100vw !important;
@@ -1513,27 +1534,42 @@ body.habitree-embed #rig {
   max-height: 100vh !important;
   object-fit: contain !important;
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
   pointer-events: auto !important;
-  z-index: 9999 !important;
+  touch-action: none !important;
+  z-index: 999999 !important;
 }
 </style>
 <script id="habitree-embed-bridge">
 (function() {
   const params = new URLSearchParams(window.location.search);
-  const embed = params.get('embed') === '1';
+  const embed = params.get('embed') === '1' || window.__HABITREE_EMBED__ === true || window.self !== window.top;
   if (embed) {
     document.documentElement.classList.add('habitree-embed');
     document.body.classList.add('habitree-embed');
   }
+  function ensureFxEnabled() {
+    const fxToggle = null;
+    if (fxToggle && !fxToggle.checked) {
+      fxToggle.checked = true;
+      fxToggle.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const fxSlider = document.getElementById('fx-slider');
+    if (fxSlider) {
+      fxSlider.value = '1';
+      fxSlider.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
   function applyState(stage1to12, windScale) {
     const s = Math.max(1, Math.min(12, Number(stage1to12) || 12));
     const w = Math.max(0, Number.isFinite(Number(windScale)) ? Number(windScale) : 1);
+    ensureFxEnabled();
     const stEl = document.getElementById('growth-slider');
     if (stEl) {
-      stEl.value = String((s - 1));
+      stEl.value = String((s - 1).toFixed(2));
       stEl.dispatchEvent(new Event('input', { bubbles: true }));
     }
     const wdEl = document.getElementById('wind-slider');
@@ -1553,9 +1589,15 @@ body.habitree-embed #rig {
       cv.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: r.left + r.width * 0.5, clientY: r.top + r.height * 0.45 }));
     }
   };
+  window.addEventListener('message', (ev) => {
+    const d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'habitree-state') applyState(d.stage, d.wind);
+    else if (d.type === 'habitree-poke') window.__habitreePoke();
+  });
   if (embed) {
-    const initStage = params.get('stage') || '12';
-    const initWind = params.get('wind') || '1';
+    const initStage = window.__HABITREE_INIT_STAGE__ || params.get('stage') || '12';
+    const initWind = window.__HABITREE_INIT_WIND__ || params.get('wind') || '1';
     let notified = false;
     function syncAndNotify() {
       applyState(initStage, initWind);
@@ -1564,11 +1606,13 @@ body.habitree-embed #rig {
         requestAnimationFrame(() => requestAnimationFrame(() => window.HabiTreeRig.onReady()));
       }
     }
-    window.addEventListener('load', () => {
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
       syncAndNotify();
-      setTimeout(syncAndNotify, 180);
-      setTimeout(syncAndNotify, 500);
-    });
+    }
+    document.addEventListener('DOMContentLoaded', syncAndNotify);
+    window.addEventListener('load', syncAndNotify);
+    setTimeout(syncAndNotify, 150);
+    setTimeout(syncAndNotify, 450);
   }
 })();
 </script></body>

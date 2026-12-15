@@ -22,15 +22,14 @@ fun BioInventoryScreen(
         listOf(
             "seeds" to stringResource(R.string.copy_hat_giong_f02257),
             "care" to stringResource(R.string.copy_dung_cu_913b1a),
-            "accessories" to stringResource(R.string.copy_phu_kien_0852d7),
         ),
-        tab,
+        if (tab == "care") "care" else "seeds",
         onTab,
     )
     if (itemCount > 0) {
         BioGrid(itemCount, content = item)
         BioButton(
-            if (tab == "accessories") stringResource(R.string.copy_mua_phu_kien_7055c4) else stringResource(R.string.copy_ghe_tiem_cb74e9),
+            stringResource(R.string.copy_ghe_tiem_cb74e9),
             onBuy,
             Modifier.fillMaxWidth(),
             "shop",
@@ -51,6 +50,6 @@ fun BioInventoryScreen(
 @Composable
 private fun BioInventoryScreenPreview() {
     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp18)) {
-        BioInventoryScreen("accessories", 0, {}, {}, {}, { _, _ -> })
+        BioInventoryScreen("seeds", 0, {}, {}, {}, { _, _ -> })
     }
 }

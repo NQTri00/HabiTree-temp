@@ -86,7 +86,6 @@ class AppTextTest {
         val expected =
             mapOf(
                 "bamboo" to "Gilded Ink-Brush Bamboo",
-                "ferrovine" to "Biomechanical Ferro-Vine",
                 "tideweaver" to "Leviathan Tide-Weaver",
                 "crucible" to "Aether-Forge Crucible",
             )

@@ -13,9 +13,11 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.LruCache
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -83,12 +85,11 @@ private val MATTED_STAGE_COUNTS: Map<String, Int> =
         "pilea" to 9,
         "pine" to 12,
         "bamboo" to 12,
-        "ferrovine" to 12,
         "tideweaver" to 12,
         "crucible" to 12,
     )
 
-private val HTML_RIG_SPECIES: Set<String> = setOf("bamboo", "ferrovine", "tideweaver", "crucible")
+private val HTML_RIG_SPECIES: Set<String> = setOf("bamboo", "tideweaver", "crucible")
 
 private const val BITMAP_CACHE_CAPACITY = 96
 private const val LAYER_CACHE_CAPACITY = 16
@@ -151,6 +152,7 @@ fun MattedGrowthPlantArtwork(
     animated: Boolean = false,
     interactive: Boolean = false,
     windScale: Float = 1f,
+    stageProgress: Float? = null,
 ) {
     val stageIndex = resolveMattedStageIndex(species, stage, stages)
     if (stageIndex <= 0) {
@@ -183,10 +185,14 @@ fun MattedGrowthPlantArtwork(
     val shouldAnimate = animated && !dead && !reducedMotion && tint == null && speciesMotionProfileFor(species) != null
 
     if (useHtmlRig) {
+        val maxStage = MATTED_STAGE_COUNTS[species] ?: 12
+        val effectiveStage = (stageProgress ?: stageIndex.toFloat()).coerceIn(1f, maxStage.toFloat())
         HtmlPlantRigArtwork(
             species = species,
             stageIndex = stageIndex,
+            stageProgress = effectiveStage,
             windScale = windScale,
+            interactive = interactive,
             modifier = modifier.alpha(targetAlpha),
             colorFilter = colorFilter,
         )
@@ -222,18 +228,24 @@ fun MattedGrowthPlantArtwork(
     }
 }
 
-@SuppressLint("SetJavaScriptEnabled")
+@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
 private fun HtmlPlantRigArtwork(
     species: String,
     stageIndex: Int,
+    stageProgress: Float,
     windScale: Float,
+    interactive: Boolean,
     modifier: Modifier,
     colorFilter: ColorFilter?,
 ) {
     var rigReady by remember(species) { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
+    val latestStage = remember { mutableFloatStateOf(stageProgress) }
+    val latestWind = remember { mutableFloatStateOf(windScale) }
+    latestStage.floatValue = stageProgress
+    latestWind.floatValue = windScale
 
     DisposableEffect(Unit) {
         onDispose {
@@ -259,7 +271,7 @@ private fun HtmlPlantRigArtwork(
             )
         }
         AndroidView(
-            modifier = Modifier.fillMaxSize().alpha(if (rigReady) AppOpacity.VALUE_1 else 0f),
+            modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
                 WebView(ctx).apply {
                     setBackgroundColor(AndroidColor.TRANSPARENT)
@@ -270,6 +282,22 @@ private fun HtmlPlantRigArtwork(
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun onPageFinished(
+                                view: WebView?,
+                                url: String?,
+                            ) {
+                                val st = latestStage.floatValue
+                                val wd = latestWind.floatValue
+                                view?.evaluateJavascript(
+                                    "window.__habitreeSetState && window.__habitreeSetState($st, $wd)",
+                                    null,
+                                )
+                                mainHandler.postDelayed({ rigReady = true }, 220L)
+                            }
+                        }
                     addJavascriptInterface(
                         object {
                             @JavascriptInterface
@@ -279,8 +307,23 @@ private fun HtmlPlantRigArtwork(
                         },
                         "HabiTreeRig",
                     )
+                    setOnTouchListener { v, event ->
+                        if (interactive) {
+                            when (event.actionMasked) {
+                                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE ->
+                                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                            }
+                            false
+                        } else {
+                            false
+                        }
+                    }
                     tag = species
-                    loadUrl("file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageIndex&wind=$windScale")
+                    loadUrl(
+                        "file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageProgress&wind=$windScale",
+                    )
                     webViewRef = this
                 }
             },
@@ -288,10 +331,12 @@ private fun HtmlPlantRigArtwork(
                 if (webView.tag != species) {
                     webView.tag = species
                     rigReady = false
-                    webView.loadUrl("file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageIndex&wind=$windScale")
+                    webView.loadUrl(
+                        "file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageProgress&wind=$windScale",
+                    )
                 } else {
                     webView.evaluateJavascript(
-                        "window.__habitreeSetState && window.__habitreeSetState($stageIndex, $windScale)",
+                        "window.__habitreeSetState && window.__habitreeSetState($stageProgress, $windScale)",
                         null,
                     )
                 }

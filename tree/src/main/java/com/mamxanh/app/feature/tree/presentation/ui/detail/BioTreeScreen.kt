@@ -47,13 +47,12 @@ fun BioTreeScreen(
     BioTabs(
         listOf(
             "care" to stringResource(R.string.copy_cham_soc_7b7df6),
-            "decor" to stringResource(R.string.tree_tab_decoration),
             "info" to stringResource(R.string.copy_thong_tin_4aa16c),
         ),
-        tab,
+        if (tab == "info") "info" else "care",
         onTab,
     )
-    when (tab) {
+    when (if (tab == "info") "info" else "care") {
         "care" -> {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -168,42 +167,6 @@ fun BioTreeScreen(
                 BioTextAction(stringResource(R.string.copy_bo_sung_vat_pham_a4c18c), {
                     onAction(TreeScreenAction.BuyFertilizer)
                 }, "next", modifier = Modifier.fillMaxWidth())
-            }
-        }
-        "decor" -> {
-            if (t.growth ==
-                "dead"
-            ) {
-                Bt(stringResource(R.string.copy_cay_da_kho_heo_khong_the_deo_phu_kien_7658f1), tint = bp.muted)
-            } else {
-                Row(
-                    Modifier.fillMaxWidth().height(if (t.hasDecoration)AppDimensions.Dp32 else AppDimensions.Dp26),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Bt(
-                        stringResource(R.string.copy_diem_to_cho_cay_027c8d),
-                        Modifier.weight(1f),
-                        size = AppTypography.SIZE_16,
-                        bold = true,
-                        spacing = AppTypography.TRACKING_MINUS_35,
-                    )
-                    if (t.hasDecoration) {
-                        BioTextAction(stringResource(R.string.copy_thao_d39d4a), {
-                            onAction(TreeScreenAction.Unequip)
-                        }, modifier = Modifier.requiredHeight(AppDimensions.Dp48))
-                    }
-                }
-                if (t.hasDecoration) {
-                    Bt(
-                        stringResource(R.string.copy_dang_dung_b6dcf3, t.decorationName),
-                        size = AppTypography.SIZE_12,
-                        tint = bp.muted,
-                    )
-                }
-                accessories()
-                BioButton(stringResource(R.string.copy_tiem_phu_kien_e4d7d0), {
-                    onAction(TreeScreenAction.BuyAccessory)
-                }, Modifier.fillMaxWidth(), "shop", true)
             }
         }
         else -> {

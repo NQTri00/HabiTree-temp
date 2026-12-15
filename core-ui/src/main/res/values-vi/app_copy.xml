@@ -1169,9 +1169,6 @@
     <string name="species_bamboo_name" formatted="false">Trúc Thủy Mặc Ánh Kim</string>
     <string name="species_bamboo_desc" formatted="false">Thân trúc thủy mặc điểm nét mực vàng cổ điển</string>
     <string name="palette_bamboo_name" formatted="false">Sắc trúc ánh kim</string>
-    <string name="species_ferrovine_name" formatted="false">Dây Leo Cơ Sinh Học</string>
-    <string name="species_ferrovine_desc" formatted="false">Mạch tinh thể phát sáng quấn quanh thân cổ thụ cơ sinh</string>
-    <string name="palette_ferrovine_name" formatted="false">Sắc tinh thể cơ sinh</string>
     <string name="species_tideweaver_name" formatted="false">Hải Thụ Dệt Triều</string>
     <string name="species_tideweaver_desc" formatted="false">Vòng thủy triều và sứa phát quang uốn lượn quanh tán biển</string>
     <string name="palette_tideweaver_name" formatted="false">Sắc hải triều</string>
