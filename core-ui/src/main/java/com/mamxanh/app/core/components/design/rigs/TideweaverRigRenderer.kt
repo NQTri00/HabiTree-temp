@@ -6,25 +6,8 @@ import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.pointerInput
 import org.json.JSONArray
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -35,11 +18,9 @@ import kotlin.math.sin
 import kotlin.random.Random
 import android.graphics.Color as AndroidColor
 
-private const val TIDE_W = 900f
 private const val TIDE_CX = 450f
 private const val TIDE_GY = 825f
 private const val TIDE_RAD_TO_DEG = (180.0 / PI).toFloat()
-private const val TIDE_TIME_SCALE = 0.5f
 
 private data class TideBushMeta(
     val id: String,
@@ -655,81 +636,55 @@ private fun parseTideSimulation(pack: RigSpritePack): TideSimulation? =
         TideSimulation(bushes)
     }.getOrNull()
 
-@Composable
-internal fun TideweaverRigCanvas(
-    stageProgress: Float,
-    windScale: Float,
-    interactive: Boolean,
-    modifier: Modifier,
-) {
-    val pack = rememberRigSpritePack("tideweaver", listOf("bush_meta.json"))
-    val sim = remember(pack) { pack?.let(::parseTideSimulation) }
-    if (pack == null || sim == null) {
-        Box(modifier)
-        return
-    }
-
-    var frameNanos by remember { mutableLongStateOf(0L) }
-    var lastNanos by remember { mutableLongStateOf(0L) }
-    val growth = (stageProgress - 1f).coerceIn(0f, 11f)
-    val windStrength = (windScale * 0.8f).coerceIn(0f, 2f)
-
-    LaunchedEffect(sim) {
-        while (true) {
-            withFrameNanos { now ->
-                val rawDt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.04f)
-                val dt = rawDt * TIDE_TIME_SCALE
-                lastNanos = now
-                sim.step(dt, windStrength, growth)
-                frameNanos = now
-            }
-        }
-    }
-
-    val gestureMod =
-        if (interactive) {
-            Modifier
-                .pointerInput(sim) {
-                    detectTapGestures { off ->
-                        val scale = min(size.width, size.height) / TIDE_W
-                        val ox = (size.width - TIDE_W * scale) * 0.5f
-                        val oy = (size.height - TIDE_W * scale) * 0.5f
-                        val cx = (off.x - ox) / scale
-                        val cy = (off.y - oy) / scale
-                        sim.triggerPoke(cx, cy, if (cx >= TIDE_CX) -1f else 1f, growth)
-                    }
-                }.pointerInput(sim) {
-                    detectDragGestures { _, drag ->
-                        if (abs(drag.x) > 2f) sim.triggerDrag(drag.x)
-                    }
-                }
-        } else {
-            Modifier
+internal fun createTidalSanctuaryRigDriver(pack: RigSpritePack): ModularRigDriver? {
+    val sim = parseTideSimulation(pack) ?: return null
+    return object : ModularRigDriver {
+        override fun step(
+            dt: Float,
+            windScale: Float,
+            stageProgress: Float,
+        ) {
+            val growth = (stageProgress - 1f).coerceIn(0f, 11f)
+            val windStrength = (windScale * 0.8f).coerceIn(0f, 2f)
+            sim.step(dt, windStrength, growth)
         }
 
-    Canvas(modifier = modifier.fillMaxSize().then(gestureMod)) {
-        val tickRead = frameNanos
-        if (tickRead < 0L) return@Canvas
-        val scale = min(size.width, size.height) / TIDE_W
-        val ox = (size.width - TIDE_W * scale) * 0.5f
-        val oy = (size.height - TIDE_W * scale) * 0.5f
+        override fun onTap(
+            cx: Float,
+            cy: Float,
+            stageProgress: Float,
+        ) {
+            val growth = (stageProgress - 1f).coerceIn(0f, 11f)
+            sim.triggerPoke(cx, cy, if (cx >= TIDE_CX) -1f else 1f, growth)
+        }
 
-        drawIntoCanvas { composeCanvas ->
-            val c = composeCanvas.nativeCanvas
-            c.save()
-            c.translate(ox, oy)
-            c.scale(scale, scale)
+        override fun onDrag(
+            cx: Float,
+            cy: Float,
+            dragX: Float,
+            stageProgress: Float,
+        ) {
+            sim.triggerDrag(dragX)
+        }
+
+        override fun render(
+            canvas: android.graphics.Canvas,
+            pack: RigSpritePack,
+            stageProgress: Float,
+            windScale: Float,
+        ) {
+            val growth = (stageProgress - 1f).coerceIn(0f, 11f)
+            val windStrength = (windScale * 0.8f).coerceIn(0f, 2f)
             val idx0 = floor(growth).toInt().coerceIn(0, 11)
             val idx1 = min(11, idx0 + 1)
             val frac = growth - idx0
             if (frac < 0.004f || idx0 == idx1) {
-                drawTideStage(c, pack, sim, TIDE_STAGES[idx0], 1f, windStrength)
+                drawTideStage(canvas, pack, sim, TIDE_STAGES[idx0], 1f, windStrength)
             } else {
                 val t = smoothstep01(frac)
-                drawTideStage(c, pack, sim, TIDE_STAGES[idx0], 1f - t, windStrength)
-                drawTideStage(c, pack, sim, TIDE_STAGES[idx1], t, windStrength)
+                drawTideStage(canvas, pack, sim, TIDE_STAGES[idx0], 1f - t, windStrength)
+                drawTideStage(canvas, pack, sim, TIDE_STAGES[idx1], t, windStrength)
             }
-            c.restore()
         }
     }
 }

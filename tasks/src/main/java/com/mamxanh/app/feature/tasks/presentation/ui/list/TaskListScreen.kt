@@ -55,7 +55,7 @@ fun TaskListScreen(
             BioTag(AppText.text(TextKey.Copy0Xu7c2391, state.earned), "spark")
         }
         Spacer(Modifier.height(AppDimensions.Dp12))
-        BioProgress(if (state.required > 0) state.completed.toFloat() / state.required else 0f)
+        BioProgress(if (state.required > 0) (state.completed.toFloat() / state.required).coerceIn(0f, 1f) else 0f)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
         BioButton(stringResource(R.string.copy_tap_trung_964002), { onAction(TaskListAction.Focus) }, Modifier.weight(1f), "clock", true)
@@ -162,14 +162,14 @@ fun TaskListRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Bi(
-                    if (timer) {
-                        "clock"
-                    } else if (task.category ==
-                        AppText.canonical(TextKey.CopySucKhoe071df7)
-                    ) {
-                        "water"
-                    } else {
-                        "book"
+                    when {
+                        timer -> "clock"
+                        task.category == AppText.canonical(TextKey.CopySucKhoe071df7) -> "health"
+                        task.category == AppText.canonical(TextKey.CopyHocTapA51516) -> "book"
+                        task.category == AppText.canonical(TextKey.CopyNepSong8d1a98) -> "lifestyle"
+                        task.category == AppText.canonical(TextKey.CopyViecNha126ef3) -> "housework"
+                        task.category == AppText.canonical(TextKey.CopyCaNhan983dcc) -> "personal"
+                        else -> "book"
                     },
                 )
             }

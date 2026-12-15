@@ -40,7 +40,7 @@ internal fun bindLiveTree(
                 when (event) {
                     TreeEvent.Back -> ui.back()
                     is TreeEvent.BrowseTo -> {
-                        ui.browseTree(event.fromId.toString(), event.treeId.toString())
+                        ui.browseTree(event.fromId.toString(), event.treeId.toString(), event.direction)
                     }
                     TreeEvent.OpenFertilizerShop -> ui.openCareShop(argument)
                     TreeEvent.OpenAccessoryShop -> ui.openAccessoryShop(argument)

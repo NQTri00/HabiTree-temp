@@ -9,6 +9,7 @@ enum class TaskFormField {
     Days,
     Verification,
     Minutes,
+    Reward,
     Description,
     Start,
     End,
@@ -39,7 +40,12 @@ fun taskFormValidationError(value: (TaskFormField) -> String): TaskFormField? =
 fun taskFormReward(
     verification: String,
     duration: String,
+    customReward: String = "",
 ): Int {
+    val custom =
+        com.mamxanh.app.feature.tasks.domain.usecase
+            .normalizeCustomTaskReward(customReward)
+    if (custom != null) return custom
     if (verification != "TIMER") return 8
     val minutes = duration.toIntOrNull() ?: 5
     return when {

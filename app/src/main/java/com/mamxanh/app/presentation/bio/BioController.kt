@@ -44,11 +44,24 @@ import org.json.JSONObject
     var accessoryTargetArgument by mutableStateOf("")
         private set
 
+    var pendingSlideDirection: Int? = null
+        private set
+
+    fun consumeSlideDirection(): Int? {
+        val dir = pendingSlideDirection
+        pendingSlideDirection = null
+        return dir
+    }
+
     fun browseTree(
         from: String,
         to: String,
+        direction: Int = 1,
     ) {
-        if (route == "tree" && param == from) param = to
+        if (route == "tree" && param == from) {
+            pendingSlideDirection = direction
+            param = to
+        }
     }
 
     fun openSeedPicker(plot: Int?) {

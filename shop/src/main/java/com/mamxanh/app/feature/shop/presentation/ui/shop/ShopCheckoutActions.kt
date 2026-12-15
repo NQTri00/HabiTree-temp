@@ -26,29 +26,34 @@ fun RowScope.ShopCheckoutActions(
     confirmCheckout: ((ShopPendingAction) -> Unit)?,
 ) {
     if (seed) {
-        val buyLabel =
-            if (pendingPurchase == ShopPendingAction.Buy) {
-                R.string.copy_dang_mua_c2f9ae
-            } else {
-                R.string.copy_mua_vao_tui_4cd4d5
+        val buyAndPlantLabel =
+            when {
+                pendingPurchase == ShopPendingAction.BuyAndPlant -> R.string.copy_dang_mua_c2f9ae
+                quantity > 1 -> R.string.copy_mua_gieo_1_690d4f
+                else -> R.string.copy_mua_gieo_754323
             }
-        BioButton(stringResource(buyLabel), {
-            confirmCheckout?.invoke(ShopPendingAction.Buy)
-        }, Modifier.weight(1f), secondary = true, enabled = canSubmit)
         BioButton(
-            stringResource(
-                when {
-                    pendingPurchase == ShopPendingAction.BuyAndPlant -> R.string.copy_dang_mua_c2f9ae
-                    quantity > 1 -> R.string.copy_mua_gieo_1_690d4f
-                    else -> R.string.copy_mua_gieo_754323
-                },
-            ),
+            stringResource(buyAndPlantLabel),
             {
                 confirmCheckout?.invoke(ShopPendingAction.BuyAndPlant)
             },
             Modifier.weight(1f),
-            enabled =
-                !full && canSubmit,
+            secondary = true,
+            enabled = !full && canSubmit,
+        )
+        val buyOnlyLabel =
+            if (pendingPurchase == ShopPendingAction.Buy) {
+                R.string.copy_dang_mua_c2f9ae
+            } else {
+                R.string.copy_mua_c86bcd
+            }
+        BioButton(
+            stringResource(buyOnlyLabel),
+            {
+                confirmCheckout?.invoke(ShopPendingAction.Buy)
+            },
+            Modifier.weight(1f),
+            enabled = canSubmit,
         )
         return
     }

@@ -15,6 +15,7 @@ data class TaskConfig(
     val startMinute: Int = -1,
     val endMinute: Int = -1,
     val reminderMinute: Int = -1,
+    val customReward: Int? = null,
 ) {
     fun validationError(): TaskConfigError? =
         when {

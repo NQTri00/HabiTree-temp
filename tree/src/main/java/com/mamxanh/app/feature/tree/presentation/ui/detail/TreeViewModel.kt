@@ -38,7 +38,10 @@ class TreeViewModel(
                 val index = ids.indexOf(intent.currentId)
                 if (!current.isLoading && ids.size > 1 && index >= 0) {
                     val offset = if (intent.forward) 1 else ids.lastIndex
-                    viewModelScope.launch { emitEvent(TreeEvent.BrowseTo(intent.currentId, ids[(index + offset) % ids.size])) }
+                    val direction = if (intent.forward) 1 else -1
+                    viewModelScope.launch {
+                        emitEvent(TreeEvent.BrowseTo(intent.currentId, ids[(index + offset) % ids.size], direction))
+                    }
                 }
                 return
             }

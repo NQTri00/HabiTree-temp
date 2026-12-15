@@ -93,6 +93,7 @@ class TaskFormViewModel(
             TaskFormField.Frequency to (task?.frequency ?: "EVERY_DAY"),
             TaskFormField.Verification to (config?.verification ?: "CLICK"),
             TaskFormField.Minutes to (config?.minutes ?: 5).toString(),
+            TaskFormField.Reward to (task?.reward ?: config?.customReward ?: 8).toString(),
             TaskFormField.Due to task?.due.orEmpty(),
             TaskFormField.Days to config?.days.orEmpty(),
             TaskFormField.Description to config?.description.orEmpty(),

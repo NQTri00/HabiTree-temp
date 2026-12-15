@@ -126,13 +126,7 @@ class TaskListViewModel(
         return tasks.filter { it.lifecycle == lifecycle }.map { task ->
             val timer = task.config.verification == "TIMER"
             val minutes = task.config.minutes
-            val reward =
-                when {
-                    !timer -> 8
-                    minutes >= 45 -> 20
-                    minutes >= 20 -> 15
-                    else -> 10
-                }
+            val reward = task.reward
             TaskListItem(
                 task.id.toString(),
                 task.title,

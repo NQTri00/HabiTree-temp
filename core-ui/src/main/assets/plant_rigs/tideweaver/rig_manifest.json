@@ -1,0 +1,7 @@
+{
+  "rigFormat": "tidal_sanctuary_rig",
+  "canvasSize": 900.0,
+  "timeScale": 0.5,
+  "maxStepDt": 0.04,
+  "jsonFiles": ["bush_meta.json"]
+}

@@ -4,22 +4,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.pointerInput
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.abs
@@ -34,10 +18,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 import android.graphics.Color as AndroidColor
 
-private const val BAMBOO_CANVAS = 900f
 private const val BEND_SLICES = 14
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
-private const val BAMBOO_TIME_SCALE = 0.5f
 
 private data class BambooAnchor(
     val ax: Float,
@@ -489,81 +471,49 @@ private fun parseBambooSimulation(pack: RigSpritePack): BambooSimulation? =
         BambooSimulation(anchors, stages)
     }.getOrNull()
 
-@Composable
-internal fun BambooRigCanvas(
-    stageProgress: Float,
-    windScale: Float,
-    interactive: Boolean,
-    modifier: Modifier,
-) {
-    val pack = rememberRigSpritePack("bamboo", listOf("anchors.json", "rig_spec.json"))
-    val sim = remember(pack) { pack?.let(::parseBambooSimulation) }
-    if (pack == null || sim == null) {
-        Box(modifier)
-        return
-    }
+internal fun createInkStalkRigDriver(pack: RigSpritePack): ModularRigDriver? {
+    val sim = parseBambooSimulation(pack) ?: return null
+    return object : ModularRigDriver {
+        private var latestWindOffset = 0f
 
-    var frameNanos by remember { mutableLongStateOf(0L) }
-    var lastNanos by remember { mutableLongStateOf(0L) }
-    var latestWindOffset by remember { mutableLongStateOf(0L) }
-
-    LaunchedEffect(sim) {
-        while (true) {
-            withFrameNanos { now ->
-                val rawDt =
-                    if (lastNanos == 0L) {
-                        0.016f
-                    } else {
-                        ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
-                    }
-                val dt = rawDt * BAMBOO_TIME_SCALE
-                lastNanos = now
-                latestWindOffset = sim.step(dt, windScale).toRawBits().toLong()
-                frameNanos = now
-            }
-        }
-    }
-
-    val gestureMod =
-        if (interactive) {
-            Modifier
-                .pointerInput(sim) {
-                    detectTapGestures { off ->
-                        val scale = min(size.width, size.height) / BAMBOO_CANVAS
-                        val ox = (size.width - BAMBOO_CANVAS * scale) * 0.5f
-                        val oy = (size.height - BAMBOO_CANVAS * scale) * 0.5f
-                        sim.applyPoke((off.x - ox) / scale, (off.y - oy) / scale, 0f)
-                    }
-                }.pointerInput(sim) {
-                    detectDragGestures { change, dragAmount ->
-                        if (abs(dragAmount.x) > 4f) {
-                            val scale = min(size.width, size.height) / BAMBOO_CANVAS
-                            val ox = (size.width - BAMBOO_CANVAS * scale) * 0.5f
-                            val oy = (size.height - BAMBOO_CANVAS * scale) * 0.5f
-                            sim.applyPoke((change.position.x - ox) / scale, (change.position.y - oy) / scale, dragAmount.x)
-                        }
-                    }
-                }
-        } else {
-            Modifier
+        override fun step(
+            dt: Float,
+            windScale: Float,
+            stageProgress: Float,
+        ) {
+            latestWindOffset = sim.step(dt, windScale)
         }
 
-    Canvas(modifier = modifier.fillMaxSize().then(gestureMod)) {
-        // Trigger frame invalidation
-        val tickRead = frameNanos
-        if (tickRead < 0L) return@Canvas
-        val windOffset = Float.fromBits(latestWindOffset.toInt())
-        val scale = min(size.width, size.height) / BAMBOO_CANVAS
-        val ox = (size.width - BAMBOO_CANVAS * scale) * 0.5f
-        val oy = (size.height - BAMBOO_CANVAS * scale) * 0.5f
+        override fun onTap(
+            cx: Float,
+            cy: Float,
+            stageProgress: Float,
+        ) {
+            sim.applyPoke(cx, cy, 0f)
+        }
 
-        drawIntoCanvas { composeCanvas ->
-            val c = composeCanvas.nativeCanvas
-            c.save()
-            c.translate(ox, oy)
-            c.scale(scale, scale)
-            renderBambooFrame(c, pack, sim, (stageProgress - 1f).coerceIn(0f, (sim.stages.size - 1).toFloat()), windOffset)
-            c.restore()
+        override fun onDrag(
+            cx: Float,
+            cy: Float,
+            dragX: Float,
+            stageProgress: Float,
+        ) {
+            if (abs(dragX) > 4f) sim.applyPoke(cx, cy, dragX)
+        }
+
+        override fun render(
+            canvas: android.graphics.Canvas,
+            pack: RigSpritePack,
+            stageProgress: Float,
+            windScale: Float,
+        ) {
+            renderBambooFrame(
+                canvas,
+                pack,
+                sim,
+                (stageProgress - 1f).coerceIn(0f, (sim.stages.size - 1).toFloat()),
+                latestWindOffset,
+            )
         }
     }
 }

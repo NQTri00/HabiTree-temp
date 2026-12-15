@@ -7,6 +7,8 @@ object Balance {
     const val VERSION = 2
     const val DAILY_CAP = 50
     const val DAILY_CLEAR = 8
+    const val DAILY_CLEAR_TARGET = 5
+    const val MAX_TASK_REWARD = 50
     const val FERTILIZER = 35
     val milestones = mapOf(7 to 10, 14 to 15, 30 to 20)
 
@@ -39,8 +41,9 @@ data class TaskConfig(
     val startMinute: Int = -1,
     val endMinute: Int = -1,
     val reminderMinute: Int = -1,
+    val customReward: Int? = null,
 ) {
-    val reward get() = Balance.reward(verification, minutes)
+    val reward get() = customReward?.coerceIn(0, Balance.MAX_TASK_REWARD) ?: Balance.reward(verification, minutes)
 
     fun error(): String? =
         when {

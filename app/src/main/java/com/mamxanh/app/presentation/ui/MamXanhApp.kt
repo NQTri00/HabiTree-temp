@@ -1,6 +1,9 @@
 package com.mamxanh.app.presentation.ui
 
+import android.content.Context
+import android.os.PowerManager
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -24,8 +27,10 @@ fun MamXanhApp(
 ) {
     val resolveReminder = org.koin.compose.koinInject<ResolveTaskReminderUseCase>()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val powerManager = remember(context) { context.getSystemService(Context.POWER_SERVICE) as? PowerManager }
     val storage = org.koin.compose.koinInject<GameStorage>()
-    DisposableEffect(lifecycleOwner, taskTimers, focusRuntime) {
+    DisposableEffect(lifecycleOwner, taskTimers, focusRuntime, powerManager) {
         fun foreground(active: Boolean) {
             taskTimers.foreground(active)
             focusRuntime.foreground(active)
@@ -33,7 +38,10 @@ fun MamXanhApp(
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_START) foreground(true)
-                if (event == Lifecycle.Event.ON_STOP) foreground(false)
+                if (event == Lifecycle.Event.ON_STOP) {
+                    val screenStillOn = powerManager?.isInteractive ?: true
+                    if (screenStillOn) foreground(false)
+                }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         foreground(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))

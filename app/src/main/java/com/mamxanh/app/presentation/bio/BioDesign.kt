@@ -72,18 +72,16 @@ private const val THEME_TRANSITION_MS = 1_000
     val palette = lerpBioPalette(fromPalette, toPalette, progress.value)
     val monoFont = rememberBioMonoFont()
     val colorScheme =
-        remember(target) {
-            lightColorScheme(
-                primary = target.deep,
-                onPrimary = AppColors.White,
-                primaryContainer = target.accent,
-                onPrimaryContainer = target.ink,
-                background = target.bg,
-                surface = target.surface,
-                onSurface = target.ink,
-                outline = target.line,
-            )
-        }
+        lightColorScheme(
+            primary = palette.deep,
+            onPrimary = AppColors.White,
+            primaryContainer = palette.accent,
+            onPrimaryContainer = palette.ink,
+            background = palette.bg,
+            surface = palette.surface,
+            onSurface = palette.ink,
+            outline = palette.line,
+        )
     CompositionLocalProvider(LocalBioPalette provides palette, LocalBioMonoFont provides monoFont) {
         MaterialTheme(
             colorScheme = colorScheme,

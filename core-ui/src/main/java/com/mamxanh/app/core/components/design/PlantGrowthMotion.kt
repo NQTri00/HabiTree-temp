@@ -1,24 +1,18 @@
 package com.mamxanh.app.core.components.design
 
 import android.provider.Settings
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.TransformOrigin
@@ -26,7 +20,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
@@ -147,30 +140,9 @@ fun Modifier.plantGrowthMotion(
                 ),
             label = "breathe-scale",
         )
-        val pokeAngle = remember { Animatable(0f) }
-        val scope = rememberCoroutineScope()
-        val interaction = remember { MutableInteractionSource() }
-        val pokeModifier =
-            if (interactive) {
-                Modifier.clickable(interactionSource = interaction, indication = null) {
-                    scope.launch {
-                        pokeAngle.snapTo(profile.pokeImpulseDeg * phaseScale)
-                        pokeAngle.animateTo(
-                            targetValue = 0f,
-                            animationSpec =
-                                spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessLow,
-                                ),
-                        )
-                    }
-                }
-            } else {
-                Modifier
-            }
-        this.then(pokeModifier).graphicsLayer {
+        this.graphicsLayer {
             transformOrigin = TransformOrigin(0.5f, HINGE_PIVOT_Y)
-            rotationZ = breezeAngle + gustAngle + pokeAngle.value
+            rotationZ = breezeAngle + gustAngle
             scaleY = breatheScale
         }
     }

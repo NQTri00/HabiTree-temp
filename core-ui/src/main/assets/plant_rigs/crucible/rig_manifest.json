@@ -1,0 +1,10 @@
+{
+  "rigFormat": "solar_crucible_rig",
+  "canvasSize": 900.0,
+  "timeScale": 0.5,
+  "maxStepDt": 0.045,
+  "jsonFiles": ["rig_spec.json"],
+  "glowDurationSec": 3.0,
+  "glowGapSec": 2.0,
+  "glowStrength": 0.52
+}

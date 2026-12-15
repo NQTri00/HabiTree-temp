@@ -1,5 +1,6 @@
 package com.mamxanh.app.feature.tasks.presentation.timer
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mamxanh.app.feature.tasks.domain.repository.TaskRepository
@@ -27,8 +28,14 @@ class TaskTimerViewModel(
             }
         }
         viewModelScope.launch {
+            var nextTickAt = 0L
             while (isActive) {
-                delay(1_000)
+                val now = SystemClock.elapsedRealtime()
+                if (nextTickAt == 0L || now - nextTickAt > 2_000L) {
+                    nextTickAt = now + 1_000L
+                }
+                delay((nextTickAt - now).coerceAtLeast(16L))
+                nextTickAt += 1_000L
                 if (active && hasRunningTimer) tickRunningTimers()
             }
         }

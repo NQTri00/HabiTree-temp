@@ -9,6 +9,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
@@ -211,6 +212,31 @@ fun TaskFormScreen(
                 tint = bp.muted,
             )
         }
+        var rewardHadFocus by remember { mutableStateOf(false) }
+        BioField(
+            stringResource(R.string.copy_thuong_moi_lan_6c1a24) + " (0–50)",
+            value(TaskFormField.Reward),
+            { raw ->
+                change(TaskFormField.Reward, raw.filter { it.isDigit() }.take(4))
+            },
+            Modifier.onFocusChanged { focusState ->
+                if (focusState.isFocused) {
+                    rewardHadFocus = true
+                } else if (rewardHadFocus) {
+                    rewardHadFocus = false
+                    val raw = value(TaskFormField.Reward)
+                    val normalized =
+                        com.mamxanh.app.feature.tasks.domain.usecase
+                            .normalizeCustomTaskReward(raw)
+                    if (normalized != null) {
+                        val cleaned = normalized.toString()
+                        if (cleaned != raw) change(TaskFormField.Reward, cleaned)
+                    }
+                }
+            },
+            placeholder = "0–50",
+            number = true,
+        )
         BioCard(Modifier.fillMaxWidth(), bp.soft) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Bt(stringResource(R.string.copy_thuong_moi_lan_6c1a24), size = AppTypography.SIZE_12)

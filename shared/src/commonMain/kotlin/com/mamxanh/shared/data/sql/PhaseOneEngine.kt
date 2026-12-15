@@ -120,6 +120,7 @@ class PhaseOneEngine(
             r.int(14),
             r.int(15),
             r.int(16),
+            customReward = r.int(4).coerceIn(0, Balance.MAX_TASK_REWARD),
         )
 
     private val select =
@@ -580,12 +581,7 @@ class PhaseOneEngine(
 
     private fun clearEligible(date: String): Boolean =
         number("SELECT cleared FROM plans WHERE date=?", date) == 0L &&
-            number("SELECT COUNT(*) FROM obligations WHERE date=? AND waived=0", date) > 0 &&
-            number(
-                "SELECT COUNT(*) FROM obligations o WHERE date=? AND waived=0 AND NOT EXISTS(SELECT 1 FROM occurrences x WHERE x.task_id=o.task_id AND x.date=o.date)",
-                date,
-            ) ==
-            0L
+            number("SELECT COUNT(*) FROM occurrences WHERE date=?", date) >= Balance.DAILY_CLEAR_TARGET
 
     private fun clearDate(): String? = listOf(clock.date(), offset(clock.date(), -1)).firstOrNull { clearEligible(it) }
 
@@ -678,19 +674,18 @@ class PhaseOneEngine(
                     val d = r.string(0)
                     DaySummary(
                         d,
-                        number("SELECT COUNT(*) FROM obligations WHERE date=? AND waived=0", d).toInt(),
-                        number(
-                            "SELECT COUNT(*) FROM obligations o WHERE date=? AND waived=0 AND EXISTS(SELECT 1 FROM occurrences x WHERE x.task_id=o.task_id AND x.date=o.date)",
-                            d,
-                        ).toInt(),
+                        Balance.DAILY_CLEAR_TARGET,
+                        number("SELECT COUNT(*) FROM occurrences WHERE date=?", d).toInt(),
                         r.int(1) == 1,
                         earned(d),
                     )
                 }
+            val todayCompleted =
+                days.firstOrNull { it.date == date }?.completed ?: number("SELECT COUNT(*) FROM occurrences WHERE date=?", date).toInt()
             PhaseSnapshot(
                 earned(date),
-                days.firstOrNull()?.eligible ?: 0,
-                days.firstOrNull()?.completed ?: 0,
+                Balance.DAILY_CLEAR_TARGET,
+                todayCompleted,
                 streak(),
                 rows("SELECT id,date,type,entity,nominal,amount,balance FROM wallet ORDER BY at DESC,rowid DESC LIMIT 100", 7).map {
                     WalletEntry(it.string(0), it.string(1), it.string(2), it.string(3), it.int(4), it.int(5), it.int(6))

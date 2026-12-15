@@ -12,12 +12,9 @@ import android.provider.Settings
 import android.util.LruCache
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -47,11 +44,10 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.mamxanh.app.core.components.design.rigs.BambooRigCanvas
-import com.mamxanh.app.core.components.design.rigs.CrucibleRigCanvas
-import com.mamxanh.app.core.components.design.rigs.TideweaverRigCanvas
+import com.mamxanh.app.core.components.design.rigs.ModularSpriteRigCanvas
+import com.mamxanh.shared.model.PlantRenderType
+import com.mamxanh.shared.model.lifecycleProfileOrNull
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.pow
@@ -60,27 +56,6 @@ import kotlin.math.sin
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint as AndroidPaint
-
-/**
- * Exact documented tier stage counts from `docs/economy-and-growth-balancing.md` §13 + `TreeLifecycle.kt`:
- * Common = 6 visual forms, Rare = 9 visual forms, Legendary = 12 visual forms.
- */
-private val MATTED_STAGE_COUNTS: Map<String, Int> =
-    mapOf(
-        "aloe" to 6,
-        "cactus" to 6,
-        "lavender" to 6,
-        "snake" to 6,
-        "cherry" to 9,
-        "mandarin" to 9,
-        "pilea" to 9,
-        "pine" to 12,
-        "bamboo" to 12,
-        "tideweaver" to 12,
-        "crucible" to 12,
-    )
-
-private val NATIVE_RIG_SPECIES: Set<String> = setOf("bamboo", "tideweaver", "crucible")
 
 private const val BITMAP_CACHE_CAPACITY = 96
 private const val LAYER_CACHE_CAPACITY = 16
@@ -114,14 +89,18 @@ private data class PreparedPlantLayers(
 private val plantBitmapCache = LruCache<String, Bitmap>(BITMAP_CACHE_CAPACITY)
 private val plantLayerCache = LruCache<String, PreparedPlantLayers>(LAYER_CACHE_CAPACITY)
 
-fun mattedStageCountFor(species: String): Int = MATTED_STAGE_COUNTS[species] ?: 0
+fun mattedStageCountFor(species: String): Int {
+    val profile = lifecycleProfileOrNull(species) ?: return 0
+    return if (profile.hasMattedAssets) profile.stageCount else 0
+}
 
 internal fun resolveMattedStageIndex(
     species: String,
     stage: Int,
     stages: Int,
 ): Int {
-    val maxStage = MATTED_STAGE_COUNTS[species] ?: return 0
+    val maxStage = mattedStageCountFor(species)
+    if (maxStage <= 0) return 0
     if (stage <= 0) return maxStage
     val denominator = if (stages > 1) stages - 1 else maxStage - 1
     if (denominator <= 0) return maxStage
@@ -172,18 +151,39 @@ fun MattedGrowthPlantArtwork(
             }
         }
     val targetAlpha = if (dead && tint == null) AppOpacity.VALUE_55 else AppOpacity.VALUE_1
-    val useNativeRig = species in NATIVE_RIG_SPECIES && animated && !dead && !reducedMotion && tint == null && !inspection
+    val profile = lifecycleProfileOrNull(species)
+    val rigAssetDir = profile?.rigAssetDir
+    val useType2ModularRig =
+        profile?.renderType == PlantRenderType.MODULAR_SPRITE_RIG &&
+            !rigAssetDir.isNullOrBlank() &&
+            animated &&
+            !dead &&
+            !reducedMotion &&
+            tint == null &&
+            !inspection
     val shouldAnimate = animated && !dead && !reducedMotion && tint == null && speciesMotionProfileFor(species) != null
 
-    if (useNativeRig) {
-        val maxStage = MATTED_STAGE_COUNTS[species] ?: 12
+    if (useType2ModularRig && rigAssetDir != null) {
+        val maxStage = profile.stageCount.coerceAtLeast(1)
         val effectiveStage = (stageProgress ?: stageIndex.toFloat()).coerceIn(1f, maxStage.toFloat())
-        NativeModularPlantRig(
-            species = species,
+        ModularSpriteRigCanvas(
+            assetDir = rigAssetDir,
             stageProgress = effectiveStage,
             windScale = windScale,
-            interactive = interactive,
+            interactive = false,
             modifier = modifier.alpha(targetAlpha),
+            placeholder = {
+                MattedStageBitmapImage(
+                    species = species,
+                    stageIndex = stageIndex,
+                    modifier = modifier.alpha(targetAlpha),
+                    dead = dead,
+                    tint = tint,
+                    colorFilter = colorFilter,
+                    animated = false,
+                    interactive = false,
+                )
+            },
         )
     } else if (reducedMotion || tint != null) {
         MattedStageBitmapImage(
@@ -214,21 +214,6 @@ fun MattedGrowthPlantArtwork(
                 windScale = windScale,
             )
         }
-    }
-}
-
-@Composable
-private fun NativeModularPlantRig(
-    species: String,
-    stageProgress: Float,
-    windScale: Float,
-    interactive: Boolean,
-    modifier: Modifier,
-) {
-    when (species) {
-        "bamboo" -> BambooRigCanvas(stageProgress, windScale, interactive, modifier)
-        "tideweaver" -> TideweaverRigCanvas(stageProgress, windScale, interactive, modifier)
-        "crucible" -> CrucibleRigCanvas(stageProgress, windScale, interactive, modifier)
     }
 }
 
@@ -355,24 +340,7 @@ private fun MultiComponentAnimatedPlant(
     val pokeAngle = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val interaction = remember { MutableInteractionSource() }
-    val pokeModifier =
-        if (interactive) {
-            Modifier.clickable(interactionSource = interaction, indication = null) {
-                scope.launch {
-                    pokeAngle.snapTo(profile.pokeImpulseDeg)
-                    pokeAngle.animateTo(
-                        targetValue = 0f,
-                        animationSpec =
-                            spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow,
-                            ),
-                    )
-                }
-            }
-        } else {
-            Modifier
-        }
+    val pokeModifier = Modifier
 
     Canvas(modifier = modifier.then(pokeModifier)) {
         val scale = minOf(size.width / layers.width.toFloat(), size.height / layers.height.toFloat())

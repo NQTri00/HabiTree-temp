@@ -10,22 +10,6 @@ import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.pointerInput
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.abs
@@ -40,11 +24,24 @@ import kotlin.math.sin
 import kotlin.random.Random
 import android.graphics.Color as AndroidColor
 
-private const val CRUC_W = 900f
 private const val CRUC_RAD_TO_DEG = (180.0 / PI).toFloat()
-private const val CRUC_TIME_SCALE = 0.5f
-private const val CRUC_BLINK_PERIOD_REAL_SEC = 3.0f
-private const val CRUC_BLINK_WINDOW_REAL_SEC = 0.75f
+
+/**
+ * Smooth slow glow-up and slow fade-out over [glowDurationSec] (default 3.0s),
+ * followed by a completely faded rest gap of [glowGapSec] (default 2.0s) before the next glow.
+ */
+fun crucGlowEnvelope(
+    realTimeSec: Float,
+    glowDurationSec: Float = 3.0f,
+    glowGapSec: Float = 2.0f,
+): Float {
+    val cycle = glowDurationSec + glowGapSec
+    if (cycle <= 0f || glowDurationSec <= 0f) return 0f
+    val local = ((realTimeSec % cycle) + cycle) % cycle
+    if (local >= glowDurationSec) return 0f
+    val s = sin((local / glowDurationSec) * PI.toFloat())
+    return s * s
+}
 
 private data class CrucBushSpec(
     val key: String,
@@ -216,6 +213,10 @@ private class CrucRigData(
 
 private class CrucSimulation(
     val rig: CrucRigData,
+    val timeScale: Float = 0.5f,
+    val glowDurationSec: Float = 3.0f,
+    val glowGapSec: Float = 2.0f,
+    val glowStrength: Float = 0.52f,
 ) {
     var time = 0f
     var s1Angle = 0f
@@ -361,7 +362,10 @@ private class CrucSimulation(
     }
 }
 
-private fun parseCrucSimulation(pack: RigSpritePack): CrucSimulation? =
+private fun parseCrucSimulation(
+    pack: RigSpritePack,
+    manifest: ModularRigManifest,
+): CrucSimulation? =
     runCatching {
         val j = JSONObject(pack.jsonFiles.getValue("rig_spec.json"))
         val s1 = j.getJSONObject("s1")
@@ -462,94 +466,67 @@ private fun parseCrucSimulation(pack: RigSpritePack): CrucSimulation? =
                 s3Vines,
                 s3Crystals,
             ),
+            timeScale = manifest.timeScale,
+            glowDurationSec = manifest.glowDurationSec,
+            glowGapSec = manifest.glowGapSec,
+            glowStrength = manifest.glowStrength,
         )
     }.getOrNull()
 
-@Composable
-internal fun CrucibleRigCanvas(
-    stageProgress: Float,
-    windScale: Float,
-    interactive: Boolean,
-    modifier: Modifier,
-) {
-    val pack = rememberRigSpritePack("crucible", listOf("rig_spec.json"))
-    val sim = remember(pack) { pack?.let(::parseCrucSimulation) }
-    if (pack == null || sim == null) {
-        Box(modifier)
-        return
-    }
+internal fun createSolarCrucibleRigDriver(
+    pack: RigSpritePack,
+    manifest: ModularRigManifest,
+): ModularRigDriver? {
+    val sim = parseCrucSimulation(pack, manifest) ?: return null
+    return object : ModularRigDriver {
+        override fun step(
+            dt: Float,
+            windScale: Float,
+            stageProgress: Float,
+        ) {
+            val stage = stageProgress.coerceIn(1f, 12f)
+            val windStrength = (windScale * 0.45f).coerceIn(0f, 1.25f)
+            sim.step(dt, windStrength, stage)
+        }
 
-    var frameNanos by remember { mutableLongStateOf(0L) }
-    var lastNanos by remember { mutableLongStateOf(0L) }
-    val stage = stageProgress.coerceIn(1f, 12f)
-    val windStrength = (windScale * 0.45f).coerceIn(0f, 1.25f)
+        override fun onTap(
+            cx: Float,
+            cy: Float,
+            stageProgress: Float,
+        ) {
+            sim.triggerPoke((if (cx < 450f) 1f else -1f) * 0.85f, cx, cy)
+        }
 
-    LaunchedEffect(sim) {
-        while (true) {
-            withFrameNanos { now ->
-                val rawDt = if (lastNanos == 0L) 0.016f else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.045f)
-                val dt = rawDt * CRUC_TIME_SCALE
-                lastNanos = now
-                sim.step(dt, windStrength, stage)
-                frameNanos = now
+        override fun onDrag(
+            cx: Float,
+            cy: Float,
+            dragX: Float,
+            stageProgress: Float,
+        ) {
+            if (abs(dragX) > 4f) {
+                sim.triggerPoke(sign(dragX) * min(1.3f, abs(dragX) * 0.04f), cx, cy)
             }
         }
-    }
 
-    val gestureMod =
-        if (interactive) {
-            Modifier
-                .pointerInput(sim) {
-                    detectTapGestures { off ->
-                        val scale = min(size.width, size.height) / CRUC_W
-                        val ox = (size.width - CRUC_W * scale) * 0.5f
-                        val oy = (size.height - CRUC_W * scale) * 0.5f
-                        val lx = (off.x - ox) / scale
-                        val ly = (off.y - oy) / scale
-                        sim.triggerPoke((if (lx < 450f) 1f else -1f) * 0.85f, lx, ly)
-                    }
-                }.pointerInput(sim) {
-                    detectDragGestures { change, drag ->
-                        if (abs(drag.x) > 4f) {
-                            val scale = min(size.width, size.height) / CRUC_W
-                            val ox = (size.width - CRUC_W * scale) * 0.5f
-                            val oy = (size.height - CRUC_W * scale) * 0.5f
-                            sim.triggerPoke(
-                                sign(drag.x) * min(1.3f, abs(drag.x) * 0.04f),
-                                (change.position.x - ox) / scale,
-                                (change.position.y - oy) / scale,
-                            )
-                        }
-                    }
-                }
-        } else {
-            Modifier
-        }
-
-    Canvas(modifier = modifier.fillMaxSize().then(gestureMod)) {
-        val tickRead = frameNanos
-        if (tickRead < 0L) return@Canvas
-        val scale = min(size.width, size.height) / CRUC_W
-        val ox = (size.width - CRUC_W * scale) * 0.5f
-        val oy = (size.height - CRUC_W * scale) * 0.5f
-
-        drawIntoCanvas { composeCanvas ->
-            val c = composeCanvas.nativeCanvas
-            c.save()
-            c.translate(ox, oy)
-            c.scale(scale, scale)
+        override fun render(
+            canvas: android.graphics.Canvas,
+            pack: RigSpritePack,
+            stageProgress: Float,
+            windScale: Float,
+        ) {
+            val stage = stageProgress.coerceIn(1f, 12f)
+            val windStrength = (windScale * 0.45f).coerceIn(0f, 1.25f)
             val lo = floor(stage).toInt().coerceIn(1, 12)
             val hi = min(12, lo + 1)
             val frac = stage - lo
             if (frac < 0.002f || lo == hi) {
-                renderCrucStage(c, pack, sim, lo, 1f, windStrength)
+                renderCrucStage(canvas, pack, sim, lo, 1f, windStrength)
             } else {
                 val sm = smoothstep01(frac)
-                renderCrucStage(c, pack, sim, lo, 1f - sm, windStrength)
-                renderCrucStage(c, pack, sim, hi, sm, windStrength)
+                renderCrucStage(canvas, pack, sim, lo, 1f - sm, windStrength)
+                renderCrucStage(canvas, pack, sim, hi, sm, windStrength)
             }
-            renderCrucParticles(c, sim, stage)
-            c.restore()
+            renderCrucParticles(canvas, sim, stage)
         }
     }
 }
@@ -665,9 +642,9 @@ private fun drawCrucGlow(
     style: String,
 ) {
     if (alpha <= 0.005f) return
-    val realT = t / CRUC_TIME_SCALE
-    val pulse = 0.90f + 0.10f * sin(realT * (2f * PI.toFloat() / CRUC_BLINK_PERIOD_REAL_SEC) + cx * 0.01f)
-    val a = min(1f, alpha * pulse)
+    val realT = t / max(0.05f, sim.timeScale)
+    val env = crucGlowEnvelope(realT, sim.glowDurationSec, sim.glowGapSec)
+    val a = min(1f, alpha * sim.glowStrength * (0.28f + 0.72f * env))
     val colors =
         when (style) {
             "solar" ->
@@ -790,21 +767,17 @@ private fun drawCrucSparkle(
     y: Float,
     size: Float,
     t: Float,
-    phase: Float,
+    @Suppress("UNUSED_PARAMETER") phase: Float,
     alpha: Float,
-    slotCount: Int = 1,
-    slotIndex: Int = 0,
+    @Suppress("UNUSED_PARAMETER") slotCount: Int = 1,
+    @Suppress("UNUSED_PARAMETER") slotIndex: Int = 0,
 ) {
-    val realT = t / CRUC_TIME_SCALE
-    val cycleSec = CRUC_BLINK_PERIOD_REAL_SEC * max(1, slotCount)
-    val phaseOff = if (slotCount > 1) slotIndex * CRUC_BLINK_PERIOD_REAL_SEC else (phase % CRUC_BLINK_PERIOD_REAL_SEC)
-    val localSec = (realT + phaseOff) % cycleSec
-    if (localSec > CRUC_BLINK_WINDOW_REAL_SEC || alpha <= 0.01f) return
-    val sWave = sin((localSec / CRUC_BLINK_WINDOW_REAL_SEC) * PI.toFloat())
-    val wave = sWave * sWave
-    if (wave < 0.04f) return
-    val s = size * (0.55f + 0.65f * wave)
-    val a = (wave * alpha * 0.92f * 255f).toInt().coerceIn(0, 255)
+    val realT = t / max(0.05f, sim.timeScale)
+    val env = crucGlowEnvelope(realT, sim.glowDurationSec, sim.glowGapSec)
+    if (env < 0.02f || alpha <= 0.01f) return
+    val wave = env * sim.glowStrength
+    val s = size * (0.55f + 0.45f * env)
+    val a = (wave * alpha * 0.85f * 255f).toInt().coerceIn(0, 255)
     c.save()
     c.translate(x, y)
     sim.addPaint.shader = null

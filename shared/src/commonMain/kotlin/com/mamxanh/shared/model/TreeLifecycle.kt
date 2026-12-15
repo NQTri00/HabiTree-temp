@@ -20,6 +20,24 @@ var fullAccessTestSpeciesEnabled: Boolean = false
 
 enum class TreeGrowthState { GROWING, MATURE, DEAD }
 
+enum class PlantRenderType {
+    /** Type 1: Matted multi-stage PNGs with coherent multi-component motion layers. */
+    MATTED_LAYERS,
+
+    /** Type 2: Data-driven modular WebP sprite rig driven by `rig_manifest.json`. */
+    MODULAR_SPRITE_RIG,
+}
+
+data class SpeciesThemeSpec(
+    val nameKey: TextKey,
+    val hue: Float,
+    val accentArgb: Long,
+    val softArgb: Long,
+    val bgArgb: Long,
+    val deepArgb: Long,
+    val mutedArgb: Long,
+)
+
 enum class CareCue(
     private val labelKey: TextKey,
 ) {
@@ -44,12 +62,27 @@ data class SpeciesLifecycleProfile(
     val balanceVersion: Int = 3,
     val customFinalUnits: Long? = null,
     val customMinimumAgeMillis: Long? = null,
+    val renderType: PlantRenderType = PlantRenderType.MATTED_LAYERS,
+    val rigAssetDir: String? = null,
+    val hasMattedAssets: Boolean = true,
+    val theme: SpeciesThemeSpec = DEFAULT_SPECIES_THEME,
 ) {
     val stageThresholds: List<Long>
         get() = customFinalUnits?.let { listOf(0L, it) } ?: UNIVERSAL_THRESHOLDS.take(stageCount)
     val finalUnits get() = customFinalUnits ?: stageThresholds.last()
     val minimumAgeMillis get() = customMinimumAgeMillis ?: UNIVERSAL_AGE_MILLIS[stageCount - 1]
 }
+
+private val DEFAULT_SPECIES_THEME =
+    SpeciesThemeSpec(
+        nameKey = TextKey.CopySacSenDa745351,
+        hue = 139f,
+        accentArgb = 0xFFCEE3C4,
+        softArgb = 0xFFE7EFDF,
+        bgArgb = 0xFFE8EDE4,
+        deepArgb = 0xFF3E5C3C,
+        mutedArgb = 0xFF606B5C,
+    )
 
 // Cumulative universal 1.4× schedule, rounded once from the common 14-day base.
 // Effective effort is independent from integer successful daily credits.
@@ -94,25 +127,289 @@ private val fullAccessTestProfile =
         salePrice = 0,
         customFinalUnits = FULL_ACCESS_TEST_GROWTH_MILLIS * 1000L,
         customMinimumAgeMillis = FULL_ACCESS_TEST_GROWTH_MILLIS,
+        renderType = PlantRenderType.MATTED_LAYERS,
+        hasMattedAssets = false,
+        theme = DEFAULT_SPECIES_THEME,
+    )
+
+private val legacyPreviewProfiles =
+    listOf(
+        SpeciesLifecycleProfile(
+            id = "monstera",
+            tier = "Common",
+            seedPrice = 200,
+            stageCount = 6,
+            minimumAgeDays = 14,
+            requiredGrowthDays = 14,
+            salePrice = 40,
+            hasMattedAssets = false,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacLaMoi02821d,
+                    166f,
+                    0xFFBFE2D7,
+                    0xFFDFEEE8,
+                    0xFFE4EDE8,
+                    0xFF305C50,
+                    0xFF586C64,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            id = "ficus",
+            tier = "Common",
+            seedPrice = 200,
+            stageCount = 6,
+            minimumAgeDays = 14,
+            requiredGrowthDays = 14,
+            salePrice = 40,
+            hasMattedAssets = false,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacTanXanhEb901b,
+                    132f,
+                    0xFFD0E1C0,
+                    0xFFE9EFDF,
+                    0xFFE9EDE4,
+                    0xFF405B35,
+                    0xFF626C59,
+                ),
+        ),
     )
 
 private val productionLifecycleProfiles =
     listOf(
-        SpeciesLifecycleProfile("snake", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("cactus", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("aloe", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("lavender", "Common", 200, 6, 14, 14, 40),
-        SpeciesLifecycleProfile("pilea", "Rare", 900, 9, 44, 44, 180),
-        SpeciesLifecycleProfile("cherry", "Rare", 900, 9, 44, 44, 180),
-        SpeciesLifecycleProfile("pine", "Legendary", 4500, 12, 127, 127, 900),
-        SpeciesLifecycleProfile("mandarin", "Rare", 900, 9, 44, 44, 180),
-        SpeciesLifecycleProfile("bamboo", "Legendary", 4500, 12, 127, 127, 900),
-        SpeciesLifecycleProfile("tideweaver", "Legendary", 4500, 12, 127, 127, 900),
-        SpeciesLifecycleProfile("crucible", "Legendary", 4500, 12, 127, 127, 900),
+        SpeciesLifecycleProfile(
+            "snake",
+            "Common",
+            200,
+            6,
+            14,
+            14,
+            40,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacNangLaFf5073,
+                    77f,
+                    0xFFE1E6B7,
+                    0xFFEFF0DD,
+                    0xFFEDEDDF,
+                    0xFF535D2D,
+                    0xFF686C50,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "cactus",
+            "Common",
+            200,
+            6,
+            14,
+            14,
+            40,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacHoaXuongRongE55211,
+                    350f,
+                    0xFFF0CCD0,
+                    0xFFF7E5E6,
+                    0xFFEEE7E8,
+                    0xFF743B48,
+                    0xFF735F64,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "aloe",
+            "Common",
+            200,
+            6,
+            14,
+            14,
+            40,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacNhaDam83a2ac,
+                    145f,
+                    0xFFC5E3C8,
+                    0xFFE1EFE2,
+                    0xFFE5EDE5,
+                    0xFF365D40,
+                    0xFF5B6D60,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "lavender",
+            "Common",
+            200,
+            6,
+            14,
+            14,
+            40,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacOaiHuong3130e6,
+                    268f,
+                    0xFFDDD0F2,
+                    0xFFEEE7F7,
+                    0xFFECE8F0,
+                    0xFF56416F,
+                    0xFF685F73,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "pilea",
+            "Rare",
+            900,
+            9,
+            44,
+            44,
+            180,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacDongTien617772,
+                    91f,
+                    0xFFD9E6B9,
+                    0xFFECF0DF,
+                    0xFFEAEDDE,
+                    0xFF4C5C30,
+                    0xFF626C53,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "cherry",
+            "Rare",
+            900,
+            9,
+            44,
+            44,
+            180,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacAnhDaoB69c5c,
+                    339f,
+                    0xFFF4C7D8,
+                    0xFFF6E3EB,
+                    0xFFEEE8EB,
+                    0xFF71354F,
+                    0xFF705F68,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "pine",
+            "Legendary",
+            4500,
+            12,
+            127,
+            127,
+            900,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacRungThongC872b1,
+                    162f,
+                    0xFFC3E0D2,
+                    0xFFE1EEE7,
+                    0xFFE5EDE8,
+                    0xFF345B4A,
+                    0xFF5A6B62,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "mandarin",
+            "Rare",
+            900,
+            9,
+            44,
+            44,
+            180,
+            renderType = PlantRenderType.MATTED_LAYERS,
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.CopySacQuytNang246c71,
+                    30f,
+                    0xFFF5D0A6,
+                    0xFFFAE9D6,
+                    0xFFF0E9E0,
+                    0xFF724824,
+                    0xFF726454,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "bamboo",
+            "Legendary",
+            4500,
+            12,
+            127,
+            127,
+            900,
+            renderType = PlantRenderType.MODULAR_SPRITE_RIG,
+            rigAssetDir = "bamboo",
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.PaletteBambooName,
+                    44f,
+                    0xFFEAD28F,
+                    0xFFF7ECCD,
+                    0xFFF3ECDC,
+                    0xFF5A4518,
+                    0xFF726242,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "tideweaver",
+            "Legendary",
+            4500,
+            12,
+            127,
+            127,
+            900,
+            renderType = PlantRenderType.MODULAR_SPRITE_RIG,
+            rigAssetDir = "tideweaver",
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.PaletteTideweaverName,
+                    206f,
+                    0xFFAED7F4,
+                    0xFFD8ECF9,
+                    0xFFE0ECF5,
+                    0xFF1F4E73,
+                    0xFF4F6A80,
+                ),
+        ),
+        SpeciesLifecycleProfile(
+            "crucible",
+            "Legendary",
+            4500,
+            12,
+            127,
+            127,
+            900,
+            renderType = PlantRenderType.MODULAR_SPRITE_RIG,
+            rigAssetDir = "crucible",
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.PaletteCrucibleName,
+                    24f,
+                    0xFFF6C28E,
+                    0xFFFCE4CA,
+                    0xFFF5E7D9,
+                    0xFF7D3B14,
+                    0xFF7B5D47,
+                ),
+        ),
     )
 
 val lifecycleProfiles: List<SpeciesLifecycleProfile>
     get() = if (fullAccessTestSpeciesEnabled) listOf(fullAccessTestProfile) + productionLifecycleProfiles else productionLifecycleProfiles
+
+fun lifecycleProfileOrNull(id: String): SpeciesLifecycleProfile? =
+    lifecycleProfiles.firstOrNull { it.id == id }
+        ?: fullAccessTestProfile.takeIf { id == it.id }
+        ?: legacyPreviewProfiles.firstOrNull { it.id == id }
 
 fun lifecycleProfile(id: String) =
     lifecycleProfiles.firstOrNull { it.id == id }

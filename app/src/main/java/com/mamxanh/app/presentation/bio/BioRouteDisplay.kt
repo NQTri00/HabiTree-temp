@@ -89,8 +89,10 @@ internal fun BioRouteDisplay(
         if (prevKey != null) {
             val fromTab = primaryTabIndex(prevKey.routeId)
             val toTab = primaryTabIndex(currentKey.routeId)
+            val explicitDirection = ui.consumeSlideDirection()
             tracker.direction =
                 when {
+                    explicitDirection != null -> explicitDirection
                     fromTab >= 0 && toTab >= 0 && fromTab != toTab -> if (toTab > fromTab) 1 else -1
                     backStack.size < tracker.lastStackSize -> -1
                     else -> 1

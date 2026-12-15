@@ -2,6 +2,13 @@ package com.mamxanh.app.feature.tasks.domain.usecase
 
 import com.mamxanh.app.feature.tasks.domain.model.TaskConfig
 
+fun normalizeCustomTaskReward(raw: String): Int? {
+    val digits = raw.filter { it.isDigit() }
+    if (digits.isEmpty()) return null
+    val parsed = digits.trimStart('0').ifEmpty { "0" }.toLongOrNull() ?: return 50
+    return parsed.coerceIn(0L, 50L).toInt()
+}
+
 fun taskConfigFromDraft(
     fields: Map<String, String>,
     clock: (String) -> Int,
@@ -20,5 +27,6 @@ fun taskConfigFromDraft(
         startMinute = clock(fields["start"].orEmpty()),
         endMinute = clock(fields["end"].orEmpty()),
         reminderMinute = clock(fields["reminder"].orEmpty()),
+        customReward = normalizeCustomTaskReward(fields["reward"].orEmpty()),
     )
 }

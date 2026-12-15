@@ -18,7 +18,11 @@ data class TaskFormState(
             values,
             error,
             errorAttempt.takeIf { it > 0 }?.toString(),
-            taskFormReward(values[TaskFormField.Verification].orEmpty(), values[TaskFormField.Minutes].orEmpty()),
+            taskFormReward(
+                values[TaskFormField.Verification].orEmpty(),
+                values[TaskFormField.Minutes].orEmpty(),
+                values[TaskFormField.Reward].orEmpty(),
+            ),
         )
     }
 }

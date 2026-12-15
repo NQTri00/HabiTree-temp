@@ -6,6 +6,7 @@ sealed interface TreeEvent : UiEvent {
     data class BrowseTo(
         val fromId: Long,
         val treeId: Long,
+        val direction: Int = 1,
     ) : TreeEvent
 
     data object Back : TreeEvent

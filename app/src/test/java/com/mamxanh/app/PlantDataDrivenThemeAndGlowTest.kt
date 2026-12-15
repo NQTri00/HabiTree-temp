@@ -1,0 +1,51 @@
+package com.mamxanh.app
+
+import com.mamxanh.app.core.components.design.rigs.crucGlowEnvelope
+import com.mamxanh.shared.model.PlantRenderType
+import com.mamxanh.shared.model.lifecycleProfile
+import com.mamxanh.shared.model.lifecycleProfiles
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PlantDataDrivenThemeAndGlowTest {
+    @Test
+    fun allCatalogSpeciesCarryThemeDataAndValidRenderType() {
+        val type2Ids = setOf("bamboo", "tideweaver", "crucible")
+        val succulentBg = lifecycleProfile("succulent").theme.bgArgb
+        for (profile in lifecycleProfiles) {
+            assertTrue("Stage count positive for ${profile.id}", profile.stageCount > 0)
+            assertNotEquals("Accent ARGB set for ${profile.id}", 0L, profile.theme.accentArgb)
+            assertNotEquals("Deep ARGB set for ${profile.id}", 0L, profile.theme.deepArgb)
+            if (profile.id in type2Ids) {
+                assertEquals(PlantRenderType.MODULAR_SPRITE_RIG, profile.renderType)
+                assertNotNull("Type 2 species ${profile.id} must have rigAssetDir", profile.rigAssetDir)
+                assertNotEquals("New species ${profile.id} must have distinct theme bg", succulentBg, profile.theme.bgArgb)
+            } else {
+                assertEquals(PlantRenderType.MATTED_LAYERS, profile.renderType)
+            }
+        }
+    }
+
+    @Test
+    fun crucibleGlowEnvelopeSlowlyGlowsAndFadesOver3SecondsThenRests2Seconds() {
+        // Starts faded at t = 0.0s
+        assertEquals(0f, crucGlowEnvelope(0.0f), 1e-4f)
+        // Smoothly rises at t = 0.75s to 0.5
+        assertEquals(0.5f, crucGlowEnvelope(0.75f), 1e-3f)
+        // Peaks smoothly at t = 1.5s
+        assertEquals(1.0f, crucGlowEnvelope(1.5f), 1e-4f)
+        // Smoothly fades at t = 2.25s to 0.5
+        assertEquals(0.5f, crucGlowEnvelope(2.25f), 1e-3f)
+        // Completely faded at t = 3.0s and stays faded for the full 2.0s rest gap (3.0s..5.0s)
+        assertEquals(0f, crucGlowEnvelope(3.0f), 1e-4f)
+        assertEquals(0f, crucGlowEnvelope(3.5f), 1e-4f)
+        assertEquals(0f, crucGlowEnvelope(4.5f), 1e-4f)
+        assertEquals(0f, crucGlowEnvelope(4.99f), 1e-4f)
+        // Next cycle begins at t = 5.0s and peaks again at t = 6.5s
+        assertEquals(0f, crucGlowEnvelope(5.0f), 1e-4f)
+        assertEquals(1.0f, crucGlowEnvelope(6.5f), 1e-4f)
+    }
+}

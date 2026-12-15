@@ -113,6 +113,7 @@ private fun SharedTaskConfig.toDomain() =
         startMinute,
         endMinute,
         reminderMinute,
+        customReward,
     )
 
 private fun TaskConfig.toStorage() =
@@ -129,6 +130,7 @@ private fun TaskConfig.toStorage() =
         startMinute,
         endMinute,
         reminderMinute,
+        customReward,
     )
 
 val taskDataModule =

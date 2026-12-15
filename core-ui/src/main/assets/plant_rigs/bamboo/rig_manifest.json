@@ -1,0 +1,7 @@
+{
+  "rigFormat": "ink_stalk_rig",
+  "canvasSize": 900.0,
+  "timeScale": 0.5,
+  "maxStepDt": 0.05,
+  "jsonFiles": ["anchors.json", "rig_spec.json"]
+}
