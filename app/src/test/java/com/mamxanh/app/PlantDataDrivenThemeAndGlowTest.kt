@@ -13,7 +13,7 @@ import org.junit.Test
 class PlantDataDrivenThemeAndGlowTest {
     @Test
     fun allCatalogSpeciesCarryThemeDataAndValidRenderType() {
-        val type2Ids = setOf("bamboo", "tideweaver", "crucible")
+        val type2Ids = setOf("bamboo", "tideweaver", "crucible", "phoenix", "willow", "pitcher", "parasol")
         val succulentBg = lifecycleProfile("succulent").theme.bgArgb
         for (profile in lifecycleProfiles) {
             assertTrue("Stage count positive for ${profile.id}", profile.stageCount > 0)
@@ -27,6 +27,10 @@ class PlantDataDrivenThemeAndGlowTest {
                 assertEquals(PlantRenderType.MATTED_LAYERS, profile.renderType)
             }
         }
+        assertEquals(12, lifecycleProfile("phoenix").stageCount)
+        assertEquals(9, lifecycleProfile("willow").stageCount)
+        assertEquals(6, lifecycleProfile("pitcher").stageCount)
+        assertEquals(6, lifecycleProfile("parasol").stageCount)
     }
 
     @Test

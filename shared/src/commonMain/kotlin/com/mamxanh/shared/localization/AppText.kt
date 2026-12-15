@@ -30,6 +30,10 @@ object AppText {
             "bamboo" to TextKey.SpeciesBambooName,
             "tideweaver" to TextKey.SpeciesTideweaverName,
             "crucible" to TextKey.SpeciesCrucibleName,
+            "phoenix" to TextKey.SpeciesPhoenixName,
+            "willow" to TextKey.SpeciesWillowName,
+            "pitcher" to TextKey.SpeciesPitcherName,
+            "parasol" to TextKey.SpeciesParasolName,
         )
     private val placeholder = Regex("\\{(\\d+)\\}")
 

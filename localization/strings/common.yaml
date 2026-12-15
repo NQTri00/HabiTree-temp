@@ -4965,3 +4965,75 @@ palette_crucible_name:
   en: Solar ember gold
   canonical: false
   source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
+species_phoenix_name:
+  order: 1162
+  vi: Lan Phượng Hoàng Chí Nhật
+  en: Solstice Phoenix-Orchid
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_phoenix_desc:
+  order: 1163
+  vi: Cánh lan rực lửa vươn cao cùng tàn tro ánh dương lấp lánh
+  en: Radiant phoenix wings unfurling above volcanic embers at solstice
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_phoenix_name:
+  order: 1164
+  vi: Sắc phượng hoàng
+  en: Solstice crimson gold
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt
+species_willow_name:
+  order: 1165
+  vi: Liễu Rủ Ánh Sao
+  en: Starlight Weeping Willow
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_willow_desc:
+  order: 1166
+  vi: Tán liễu chàm rủ mềm đính đầy tinh tú lấp lánh trong gió đêm
+  en: Flowing indigo willow veils woven with twinkling starlight
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_willow_name:
+  order: 1167
+  vi: Sắc liễu ánh sao
+  en: Starlight indigo
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt
+species_pitcher_name:
+  order: 1168
+  vi: Nắp Ấm Gân Hổ Phách
+  en: Amber-Ribbed Pitcher Plant
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_pitcher_desc:
+  order: 1169
+  vi: Những chiếc ấm gân hổ phách đong đầy mật vàng đung đưa trên đầm rêu
+  en: Ribbed amber pitchers brimming with golden nectar over mossy bog
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_pitcher_name:
+  order: 1170
+  vi: Sắc hổ phách đầm lầy
+  en: Bog amber bronze
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt
+species_parasol_name:
+  order: 1171
+  vi: Cụm Nấm Tán Sương
+  en: Dewdrop Parasol Cluster
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_parasol_desc:
+  order: 1172
+  vi: Cụm nấm phát quang đọng giọt sương mai tỏa sáng dịu trên đá rêu
+  en: Bioluminescent parasol caps beaded with shimmering morning dew
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_parasol_name:
+  order: 1173
+  vi: Sắc sương phát quang
+  en: Luminescent dew teal
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt

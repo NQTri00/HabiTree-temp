@@ -1175,4 +1175,16 @@
     <string name="species_crucible_name" formatted="false">Lò Rèn Thái Dương</string>
     <string name="species_crucible_desc" formatted="false">Lõi mặt trời rực cháy giữa tán lá vàng trên nền dung nham</string>
     <string name="palette_crucible_name" formatted="false">Sắc thái dương</string>
+    <string name="species_phoenix_name" formatted="false">Lan Phượng Hoàng Chí Nhật</string>
+    <string name="species_phoenix_desc" formatted="false">Cánh lan rực lửa vươn cao cùng tàn tro ánh dương lấp lánh</string>
+    <string name="palette_phoenix_name" formatted="false">Sắc phượng hoàng</string>
+    <string name="species_willow_name" formatted="false">Liễu Rủ Ánh Sao</string>
+    <string name="species_willow_desc" formatted="false">Tán liễu chàm rủ mềm đính đầy tinh tú lấp lánh trong gió đêm</string>
+    <string name="palette_willow_name" formatted="false">Sắc liễu ánh sao</string>
+    <string name="species_pitcher_name" formatted="false">Nắp Ấm Gân Hổ Phách</string>
+    <string name="species_pitcher_desc" formatted="false">Những chiếc ấm gân hổ phách đong đầy mật vàng đung đưa trên đầm rêu</string>
+    <string name="palette_pitcher_name" formatted="false">Sắc hổ phách đầm lầy</string>
+    <string name="species_parasol_name" formatted="false">Cụm Nấm Tán Sương</string>
+    <string name="species_parasol_desc" formatted="false">Cụm nấm phát quang đọng giọt sương mai tỏa sáng dịu trên đá rêu</string>
+    <string name="palette_parasol_name" formatted="false">Sắc sương phát quang</string>
 </resources>

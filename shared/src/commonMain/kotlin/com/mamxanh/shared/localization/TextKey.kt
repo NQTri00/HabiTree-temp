@@ -1157,5 +1157,17 @@ enum class TextKey {
     PaletteTideweaverName,
     SpeciesCrucibleName,
     SpeciesCrucibleDesc,
-    PaletteCrucibleName
+    PaletteCrucibleName,
+    SpeciesPhoenixName,
+    SpeciesPhoenixDesc,
+    PalettePhoenixName,
+    SpeciesWillowName,
+    SpeciesWillowDesc,
+    PaletteWillowName,
+    SpeciesPitcherName,
+    SpeciesPitcherDesc,
+    PalettePitcherName,
+    SpeciesParasolName,
+    SpeciesParasolDesc,
+    PaletteParasolName
 }

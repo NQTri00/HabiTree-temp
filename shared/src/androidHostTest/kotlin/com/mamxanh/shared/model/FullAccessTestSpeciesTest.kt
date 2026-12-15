@@ -26,8 +26,8 @@ class FullAccessTestSpeciesTest {
         assertFalse(FULL_ACCESS_TEST_SPECIES_ID in profileIds)
         assertFalse("ferrovine" in ids)
         assertFalse("ferrovine" in profileIds)
-        assertEquals(11, catalog.size)
-        assertEquals(11, lifecycleProfiles.size)
+        assertEquals(15, catalog.size)
+        assertEquals(15, lifecycleProfiles.size)
     }
 
     @Test
