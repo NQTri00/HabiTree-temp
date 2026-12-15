@@ -8,4 +8,4 @@
 
 - [x] **5.1:** Checked RAM (`5967 MB`), ran `tools/localization` tests (`18/18 OK`), and ran single-worker Gradle: `ktlintFormat ktlintCheck verifyArchitecture :core-domain:test :core-data:test :app:testDebugUnitTest :shared:testAndroidHostTest :app:lintDebug :app:assembleDebug :app:assembleFullAccess` (`BUILD SUCCESSFUL` in 6m 30s).
 - [x] **5.2:** Stopped idle Gradle daemon, verified both APKs (`zipalign -c 4` exit 0, `apksigner verify` exit 0), and confirmed APK contains `bamboo`/`tideweaver`/`crucible` HTML rigs and `0` `ferrovine` / `0` `shop_items/tree_*` accessory assets.
-- [ ] **5.3:** Commit & push on `y-tuong/quangtri`, publish the new GitHub release with both verified APKs, delete superseded release `android-legendary-plants-b553591` and its tag, confirm `REMAINING_COUNT=1`, and report verified results + links.
+- [x] **5.3:** Committed & pushed `9aed7d5` on `y-tuong/quangtri`, published `android-legendary-rigs-9aed7d5` with both verified APKs (`ASSETS=2`), deleted superseded release `android-legendary-plants-b553591` and its tag, and confirmed `REMAINING_COUNT=1`.
