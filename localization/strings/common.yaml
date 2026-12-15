@@ -4911,3 +4911,75 @@ reference_lavender_tree_name:
   en: Gentle lavender
   canonical: false
   source: app/src/debug/assets/bio_reference.json
+species_bamboo_name:
+  order: 1150
+  vi: Trúc Thủy Mặc Ánh Kim
+  en: Gilded Ink-Brush Bamboo
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_bamboo_desc:
+  order: 1151
+  vi: Thân trúc thủy mặc điểm nét mực vàng cổ điển
+  en: Ink-brush bamboo stalks gleaming with gilded strokes
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_bamboo_name:
+  order: 1152
+  vi: Sắc trúc ánh kim
+  en: Gilded ink gold
+  canonical: false
+  source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
+species_ferrovine_name:
+  order: 1153
+  vi: Dây Leo Cơ Sinh Học
+  en: Biomechanical Ferro-Vine
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_ferrovine_desc:
+  order: 1154
+  vi: Mạch tinh thể phát sáng quấn quanh thân cổ thụ cơ sinh
+  en: Luminous crystal circuits twining through a biomechanical vine
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_ferrovine_name:
+  order: 1155
+  vi: Sắc tinh thể cơ sinh
+  en: Crystal cyan
+  canonical: false
+  source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
+species_tideweaver_name:
+  order: 1156
+  vi: Hải Thụ Dệt Triều
+  en: Leviathan Tide-Weaver
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_tideweaver_desc:
+  order: 1157
+  vi: Vòng thủy triều và sứa phát quang uốn lượn quanh tán biển
+  en: Braided ocean tides and glowing jellyfish drifting around a coral crown
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_tideweaver_name:
+  order: 1158
+  vi: Sắc hải triều
+  en: Oceanic tide blue
+  canonical: false
+  source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt
+species_crucible_name:
+  order: 1159
+  vi: Lò Rèn Thái Dương
+  en: Aether-Forge Crucible
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_crucible_desc:
+  order: 1160
+  vi: Lõi mặt trời rực cháy giữa tán lá vàng trên nền dung nham
+  en: A blazing solar core cradled in molten golden foliage
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_crucible_name:
+  order: 1161
+  vi: Sắc thái dương
+  en: Solar ember gold
+  canonical: false
+  source: core-ui/src/main/java/com/mamxanh/app/core/components/design/BioPlantPalettes.kt

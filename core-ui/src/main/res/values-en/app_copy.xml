@@ -1172,4 +1172,16 @@
     <string name="reference_lavender_tree_name" formatted="false">Gentle lavender</string>
     <string name="tasks_preview_focus_study" formatted="false">Focused study</string>
     <string name="tree_tab_decoration" formatted="false">Decoration</string>
+    <string name="species_bamboo_name" formatted="false">Gilded Ink-Brush Bamboo</string>
+    <string name="species_bamboo_desc" formatted="false">Ink-brush bamboo stalks gleaming with gilded strokes</string>
+    <string name="palette_bamboo_name" formatted="false">Gilded ink gold</string>
+    <string name="species_ferrovine_name" formatted="false">Biomechanical Ferro-Vine</string>
+    <string name="species_ferrovine_desc" formatted="false">Luminous crystal circuits twining through a biomechanical vine</string>
+    <string name="palette_ferrovine_name" formatted="false">Crystal cyan</string>
+    <string name="species_tideweaver_name" formatted="false">Leviathan Tide-Weaver</string>
+    <string name="species_tideweaver_desc" formatted="false">Braided ocean tides and glowing jellyfish drifting around a coral crown</string>
+    <string name="palette_tideweaver_name" formatted="false">Oceanic tide blue</string>
+    <string name="species_crucible_name" formatted="false">Aether-Forge Crucible</string>
+    <string name="species_crucible_desc" formatted="false">A blazing solar core cradled in molten golden foliage</string>
+    <string name="palette_crucible_name" formatted="false">Solar ember gold</string>
 </resources>

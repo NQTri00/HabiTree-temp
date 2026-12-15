@@ -122,6 +122,34 @@ private val productionCatalog get() =
             AppText.text(TextKey.CopyTraiNgotNhoMangNangAmDenKhuVuonAf1fc6),
             500,
         ),
+        Species(
+            "bamboo",
+            AppText.text(TextKey.SpeciesBambooName),
+            "🎋",
+            AppText.text(TextKey.SpeciesBambooDesc),
+            4500,
+        ),
+        Species(
+            "ferrovine",
+            AppText.text(TextKey.SpeciesFerrovineName),
+            "💠",
+            AppText.text(TextKey.SpeciesFerrovineDesc),
+            4500,
+        ),
+        Species(
+            "tideweaver",
+            AppText.text(TextKey.SpeciesTideweaverName),
+            "🌊",
+            AppText.text(TextKey.SpeciesTideweaverDesc),
+            4500,
+        ),
+        Species(
+            "crucible",
+            AppText.text(TextKey.SpeciesCrucibleName),
+            "🔥",
+            AppText.text(TextKey.SpeciesCrucibleDesc),
+            4500,
+        ),
     )
 
 val catalog get() =

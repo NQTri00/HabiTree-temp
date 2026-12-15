@@ -122,6 +122,46 @@ private val plantPalettes =
                 deep = Color(0xFF4C5C30),
                 muted = Color(0xFF626C53),
             ),
+        "bamboo" to
+            namedPlantPalette(
+                TextKey.PaletteBambooName,
+                hue = 42f,
+                accent = Color(0xFFE8D5A8),
+                soft = Color(0xFFF3EAD3),
+                bg = Color(0xFFEEEBE2),
+                deep = Color(0xFF4D4026),
+                muted = Color(0xFF6B614D),
+            ),
+        "ferrovine" to
+            namedPlantPalette(
+                TextKey.PaletteFerrovineName,
+                hue = 195f,
+                accent = Color(0xFFBDE2EE),
+                soft = Color(0xFFDFEFF5),
+                bg = Color(0xFFE4ECF0),
+                deep = Color(0xFF2B5263),
+                muted = Color(0xFF566973),
+            ),
+        "tideweaver" to
+            namedPlantPalette(
+                TextKey.PaletteTideweaverName,
+                hue = 208f,
+                accent = Color(0xFFBFDCF2),
+                soft = Color(0xFFE0EDF7),
+                bg = Color(0xFFE5ECF2),
+                deep = Color(0xFF294D6B),
+                muted = Color(0xFF556778),
+            ),
+        "crucible" to
+            namedPlantPalette(
+                TextKey.PaletteCrucibleName,
+                hue = 24f,
+                accent = Color(0xFFF4CBA2),
+                soft = Color(0xFFFAE8D4),
+                bg = Color(0xFFF1EAE1),
+                deep = Color(0xFF74411E),
+                muted = Color(0xFF746150),
+            ),
     )
 
 fun bioPaletteForSpecies(species: String): BioPalette = (plantPalettes[species] ?: plantPalettes.getValue("succulent")).colors

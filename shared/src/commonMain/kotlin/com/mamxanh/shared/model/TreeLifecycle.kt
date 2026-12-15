@@ -106,6 +106,10 @@ private val productionLifecycleProfiles =
         SpeciesLifecycleProfile("cherry", "Rare", 900, 9, 44, 44, 180),
         SpeciesLifecycleProfile("pine", "Legendary", 4500, 12, 127, 127, 900),
         SpeciesLifecycleProfile("mandarin", "Rare", 900, 9, 44, 44, 180),
+        SpeciesLifecycleProfile("bamboo", "Legendary", 4500, 12, 127, 127, 900),
+        SpeciesLifecycleProfile("ferrovine", "Legendary", 4500, 12, 127, 127, 900),
+        SpeciesLifecycleProfile("tideweaver", "Legendary", 4500, 12, 127, 127, 900),
+        SpeciesLifecycleProfile("crucible", "Legendary", 4500, 12, 127, 127, 900),
     )
 
 val lifecycleProfiles: List<SpeciesLifecycleProfile>

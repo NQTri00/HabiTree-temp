@@ -80,4 +80,26 @@ class AppTextTest {
         assertEquals("Call Mom", AppText.taskTitle("Call Mom"))
         assertEquals("Tree sold · $enPlant", AppText.history("SOLD · $viPlant"))
     }
+
+    @Test fun newLegendarySpeciesUseOfficialEnglishNamesAnd12Stages() {
+        AppText.language = AppLanguage.English
+        val expected =
+            mapOf(
+                "bamboo" to "Gilded Ink-Brush Bamboo",
+                "ferrovine" to "Biomechanical Ferro-Vine",
+                "tideweaver" to "Leviathan Tide-Weaver",
+                "crucible" to "Aether-Forge Crucible",
+            )
+        expected.forEach { (id, name) ->
+            assertEquals(name, AppText.plantName(id, ""))
+            val spec = catalog.first { it.id == id }
+            assertEquals(name, spec.name)
+            assertEquals(4500, spec.price)
+            val profile =
+                com.mamxanh.shared.model
+                    .lifecycleProfile(id)
+            assertEquals("Legendary", profile.tier)
+            assertEquals(12, profile.stageCount)
+        }
+    }
 }

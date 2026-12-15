@@ -1166,4 +1166,16 @@
     <string name="reference_lavender_tree_name" formatted="false">Oải hương dịu</string>
     <string name="tasks_preview_focus_study" formatted="false">Học tập trung</string>
     <string name="tree_tab_decoration" formatted="false">Trang trí</string>
+    <string name="species_bamboo_name" formatted="false">Trúc Thủy Mặc Ánh Kim</string>
+    <string name="species_bamboo_desc" formatted="false">Thân trúc thủy mặc điểm nét mực vàng cổ điển</string>
+    <string name="palette_bamboo_name" formatted="false">Sắc trúc ánh kim</string>
+    <string name="species_ferrovine_name" formatted="false">Dây Leo Cơ Sinh Học</string>
+    <string name="species_ferrovine_desc" formatted="false">Mạch tinh thể phát sáng quấn quanh thân cổ thụ cơ sinh</string>
+    <string name="palette_ferrovine_name" formatted="false">Sắc tinh thể cơ sinh</string>
+    <string name="species_tideweaver_name" formatted="false">Hải Thụ Dệt Triều</string>
+    <string name="species_tideweaver_desc" formatted="false">Vòng thủy triều và sứa phát quang uốn lượn quanh tán biển</string>
+    <string name="palette_tideweaver_name" formatted="false">Sắc hải triều</string>
+    <string name="species_crucible_name" formatted="false">Lò Rèn Thái Dương</string>
+    <string name="species_crucible_desc" formatted="false">Lõi mặt trời rực cháy giữa tán lá vàng trên nền dung nham</string>
+    <string name="palette_crucible_name" formatted="false">Sắc thái dương</string>
 </resources>

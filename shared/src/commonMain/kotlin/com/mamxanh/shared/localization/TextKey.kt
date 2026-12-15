@@ -1148,5 +1148,17 @@ enum class TextKey {
     TasksOnboardingConfirmEffort,
     ReferenceLavenderTreeName,
     TasksPreviewFocusStudy,
-    TreeTabDecoration
+    TreeTabDecoration,
+    SpeciesBambooName,
+    SpeciesBambooDesc,
+    PaletteBambooName,
+    SpeciesFerrovineName,
+    SpeciesFerrovineDesc,
+    PaletteFerrovineName,
+    SpeciesTideweaverName,
+    SpeciesTideweaverDesc,
+    PaletteTideweaverName,
+    SpeciesCrucibleName,
+    SpeciesCrucibleDesc,
+    PaletteCrucibleName
 }

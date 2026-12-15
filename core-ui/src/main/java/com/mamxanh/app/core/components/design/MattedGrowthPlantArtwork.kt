@@ -1,5 +1,6 @@
 package com.mamxanh.app.core.components.design
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.LinearGradient
@@ -8,8 +9,13 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.LruCache
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -21,11 +27,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,6 +56,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -72,7 +82,13 @@ private val MATTED_STAGE_COUNTS: Map<String, Int> =
         "mandarin" to 9,
         "pilea" to 9,
         "pine" to 12,
+        "bamboo" to 12,
+        "ferrovine" to 12,
+        "tideweaver" to 12,
+        "crucible" to 12,
     )
+
+private val HTML_RIG_SPECIES: Set<String> = setOf("bamboo", "ferrovine", "tideweaver", "crucible")
 
 private const val BITMAP_CACHE_CAPACITY = 96
 private const val LAYER_CACHE_CAPACITY = 16
@@ -163,9 +179,18 @@ fun MattedGrowthPlantArtwork(
             }
         }
     val targetAlpha = if (dead && tint == null) AppOpacity.VALUE_55 else AppOpacity.VALUE_1
+    val useHtmlRig = species in HTML_RIG_SPECIES && animated && !dead && !reducedMotion && tint == null && !inspection
     val shouldAnimate = animated && !dead && !reducedMotion && tint == null && speciesMotionProfileFor(species) != null
 
-    if (reducedMotion || tint != null) {
+    if (useHtmlRig) {
+        HtmlPlantRigArtwork(
+            species = species,
+            stageIndex = stageIndex,
+            windScale = windScale,
+            modifier = modifier.alpha(targetAlpha),
+            colorFilter = colorFilter,
+        )
+    } else if (reducedMotion || tint != null) {
         MattedStageBitmapImage(
             species = species,
             stageIndex = stageIndex,
@@ -194,6 +219,84 @@ fun MattedGrowthPlantArtwork(
                 windScale = windScale,
             )
         }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun HtmlPlantRigArtwork(
+    species: String,
+    stageIndex: Int,
+    windScale: Float,
+    modifier: Modifier,
+    colorFilter: ColorFilter?,
+) {
+    var rigReady by remember(species) { mutableStateOf(false) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            webViewRef?.apply {
+                stopLoading()
+                destroy()
+            }
+            webViewRef = null
+        }
+    }
+
+    Box(modifier = modifier) {
+        if (!rigReady) {
+            MattedStageBitmapImage(
+                species = species,
+                stageIndex = stageIndex,
+                modifier = Modifier.fillMaxSize(),
+                dead = false,
+                tint = null,
+                colorFilter = colorFilter,
+                animated = false,
+                interactive = false,
+            )
+        }
+        AndroidView(
+            modifier = Modifier.fillMaxSize().alpha(if (rigReady) AppOpacity.VALUE_1 else 0f),
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    setBackgroundColor(AndroidColor.TRANSPARENT)
+                    setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                    isVerticalScrollBarEnabled = false
+                    isHorizontalScrollBarEnabled = false
+                    overScrollMode = View.OVER_SCROLL_NEVER
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.allowFileAccess = true
+                    addJavascriptInterface(
+                        object {
+                            @JavascriptInterface
+                            fun onReady() {
+                                mainHandler.post { rigReady = true }
+                            }
+                        },
+                        "HabiTreeRig",
+                    )
+                    tag = species
+                    loadUrl("file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageIndex&wind=$windScale")
+                    webViewRef = this
+                }
+            },
+            update = { webView ->
+                if (webView.tag != species) {
+                    webView.tag = species
+                    rigReady = false
+                    webView.loadUrl("file:///android_asset/plant_rigs/$species.html?embed=1&stage=$stageIndex&wind=$windScale")
+                } else {
+                    webView.evaluateJavascript(
+                        "window.__habitreeSetState && window.__habitreeSetState($stageIndex, $windScale)",
+                        null,
+                    )
+                }
+            },
+        )
     }
 }
 
