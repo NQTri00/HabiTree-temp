@@ -108,10 +108,10 @@ class PhaseOneEngine(
 
     private fun config(r: GameSqlRow) =
         TaskConfig(
-            r.string(1),
+            AppText.taskTitle(r.string(1)),
             r.string(2),
             r.string(3),
-            r.string(10),
+            AppText.builtIn(r.string(10)),
             r.string(5),
             r.string(11),
             r.string(6),
@@ -242,7 +242,7 @@ class PhaseOneEngine(
                         r.long(0),
                         offset(clock.date(), -6),
                     ).map {
-                        TaskOccurrence(it.string(0), it.string(1), it.string(2), it.int(3), it.int(4))
+                        TaskOccurrence(it.string(0), AppText.taskTitle(it.string(1)), it.string(2), it.int(3), it.int(4))
                     },
                     number("SELECT COUNT(*) FROM obligations WHERE date=? AND task_id=? AND waived=0", clock.date(), r.long(0)) > 0,
                     number("SELECT COUNT(*) FROM occurrences WHERE date=? AND task_id=?", date, r.long(0)) > 0,
@@ -701,7 +701,7 @@ class PhaseOneEngine(
                     5,
                     offset(date, -6),
                 ).map {
-                    TaskOccurrence(it.string(0), it.string(1), it.string(2), it.int(3), it.int(4))
+                    TaskOccurrence(it.string(0), AppText.taskTitle(it.string(1)), it.string(2), it.int(3), it.int(4))
                 },
                 rows(
                     "SELECT id,task_id,date,seconds,required,running,reward FROM sessions WHERE date>=? ORDER BY date DESC",

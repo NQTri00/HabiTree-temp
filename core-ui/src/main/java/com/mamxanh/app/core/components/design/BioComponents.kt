@@ -24,6 +24,7 @@ import com.mamxanh.core.ui.R
     onBack: () -> Unit,
     onMore: () -> Unit,
     showWallet: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val configuration = LocalConfiguration.current
     val compactWidth = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
@@ -81,6 +82,7 @@ import com.mamxanh.core.ui.R
                     Bt(coins.toString(), size = AppTypography.SIZE_12, mono = true)
                 }
             }
+            if (trailing != null) trailing()
             if (primary) BioIconButton("more", onMore, tint = bp.muted)
         }
         Box(

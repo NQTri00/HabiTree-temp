@@ -145,13 +145,22 @@ object GameSchema {
         c.execute("CREATE TABLE tree_actions(id TEXT PRIMARY KEY,kind TEXT NOT NULL,at INTEGER NOT NULL)")
         c.execute("INSERT OR IGNORE INTO inventory(item,quantity) VALUES('can_basic',1)")
         c.execute("INSERT OR IGNORE INTO meta(k,v) VALUES('can_equipped','can_basic')")
-        val first = c.query("SELECT id FROM trees WHERE species_id='succulent' ORDER BY id LIMIT 1", 1).firstOrNull()
+        val first = c.query("SELECT id FROM trees WHERE species_id IN ('snake','succulent') ORDER BY id LIMIT 1", 1).firstOrNull()
         if (first != null)c.execute("UPDATE trees SET free_starter=1 WHERE id=?", listOf(first.long(0)))
         c.execute(
             "INSERT OR IGNORE INTO meta(k,v) VALUES('free_seed_available',?)",
             listOf(
                 if (first == null &&
-                    (c.query("SELECT quantity FROM inventory WHERE item='succulent'", 1).firstOrNull()?.int(0) ?: 0) > 0
+                    (
+                        c
+                            .query(
+                                "SELECT COALESCE(SUM(quantity),0) FROM inventory WHERE item IN ('snake','succulent')",
+                                1,
+                            ).firstOrNull()
+                            ?.int(0)
+                            ?: 0
+                    ) >
+                    0
                 ) {
                     "1"
                 } else {

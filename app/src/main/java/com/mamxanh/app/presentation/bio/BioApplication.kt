@@ -3,19 +3,23 @@ package com.mamxanh.app.presentation.bio
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import com.mamxanh.app.BuildConfig
 import com.mamxanh.app.core.components.design.*
+import com.mamxanh.app.core.components.localization.AppLanguageController
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.di.previewRouteRegistry
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 
@@ -166,7 +170,57 @@ import com.mamxanh.shared.localization.TextKey
                                         ?.coins
                                     ?: world.coins
                             }
-                        BioHeader(title, headerCoins, primary, { ui.back() }, { ui.go("more") }, showWallet = ui.route != "onboard")
+                        val headerContext = LocalContext.current
+                        val onboardTrailing: (@Composable () -> Unit)? =
+                            if (ui.route == "onboard") {
+                                {
+                                    val isEnglish = AppLanguageController.activeLanguage == AppLanguage.English
+                                    val pillShape = RoundedCornerShape(AppDimensions.Dp30)
+                                    Row(
+                                        Modifier
+                                            .heightIn(min = AppDimensions.Dp36)
+                                            .background(bp.surface, pillShape)
+                                            .border(AppDimensions.Dp1, bp.line, pillShape)
+                                            .clickable {
+                                                val next = if (isEnglish) AppLanguage.Vietnamese.tag else AppLanguage.English.tag
+                                                AppLanguageController.select(headerContext, next)
+                                            }.padding(AppDimensions.Dp3),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp2),
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .background(if (!isEnglish) bp.accent else AppColors.Transparent, pillShape)
+                                                .padding(horizontal = AppDimensions.Dp8, vertical = AppDimensions.Dp4),
+                                        ) {
+                                            Bt(
+                                                "VI",
+                                                size = AppTypography.SIZE_11,
+                                                semi = true,
+                                                tint = if (!isEnglish) bp.deep else bp.muted,
+                                            )
+                                        }
+                                        Box(
+                                            Modifier
+                                                .background(if (isEnglish) bp.accent else AppColors.Transparent, pillShape)
+                                                .padding(horizontal = AppDimensions.Dp8, vertical = AppDimensions.Dp4),
+                                        ) {
+                                            Bt("EN", size = AppTypography.SIZE_11, semi = true, tint = if (isEnglish) bp.deep else bp.muted)
+                                        }
+                                    }
+                                }
+                            } else {
+                                null
+                            }
+                        BioHeader(
+                            title,
+                            headerCoins,
+                            primary,
+                            { ui.back() },
+                            { ui.go("more") },
+                            showWallet = ui.route != "onboard",
+                            trailing = onboardTrailing,
+                        )
                         if (ui.busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
                         BioRouteDisplay(
                             world,

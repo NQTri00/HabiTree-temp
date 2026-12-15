@@ -69,4 +69,15 @@ class AppTextTest {
         AppText.language = AppLanguage.Vietnamese
         assertEquals(AppText.text(TextKey.HistoryTreeRemoved, treeName), AppText.history("REMOVED · $treeName"))
     }
+
+    @Test fun builtInTaskTitlesAndHistoryPlantNamesTranslateInEnglishMode() {
+        val viTask = AppText.forLanguage(TextKey.CopyUongDuNuoc081b30, AppLanguage.Vietnamese)
+        val enTask = AppText.forLanguage(TextKey.CopyUongDuNuoc081b30, AppLanguage.English)
+        val viPlant = AppText.forLanguage(TextKey.CopyLuoiHoXanh998396, AppLanguage.Vietnamese)
+        val enPlant = AppText.forLanguage(TextKey.CopyLuoiHoXanh998396, AppLanguage.English)
+        AppText.language = AppLanguage.English
+        assertEquals(enTask, AppText.taskTitle(viTask))
+        assertEquals("Call Mom", AppText.taskTitle("Call Mom"))
+        assertEquals("Tree sold · $enPlant", AppText.history("SOLD · $viPlant"))
+    }
 }

@@ -3,6 +3,7 @@ package com.mamxanh.app.presentation.bio
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -80,7 +81,7 @@ internal fun BindAndroidSettings(
                                         PackageManager.PERMISSION_GRANTED
                                 val rationale =
                                     Build.VERSION.SDK_INT >= 33 &&
-                                        (context as? Activity)
+                                        findActivity(context)
                                             ?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
                                 if (granted || permissionPrefs.getBoolean("requested", false) && !rationale) {
                                     model.dispatch(SettingsAction.PermissionRequiresSettings)
@@ -97,3 +98,10 @@ internal fun BindAndroidSettings(
         }
     }
 }
+
+private tailrec fun findActivity(context: Context): Activity? =
+    when (context) {
+        is Activity -> context
+        is ContextWrapper -> findActivity(context.baseContext)
+        else -> null
+    }

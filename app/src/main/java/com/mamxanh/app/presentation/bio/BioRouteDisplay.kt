@@ -116,10 +116,15 @@ internal fun BioRouteDisplay(
         modifier = modifier,
         onBack = ui::back,
         transitionSpec = {
-            if (animateTransitions) {
-                directionalSlideTransform(transitionDirection)
-            } else {
+            if (!animateTransitions) {
                 EnterTransition.None togetherWith ExitTransition.None
+            } else if ((initialState.key as? HabiTreeNavKey)?.routeId == BioRoute.ONBOARD.id ||
+                (targetState.key as? HabiTreeNavKey)?.routeId == BioRoute.ONBOARD.id
+            ) {
+                fadeIn(tween(ROUTE_FADE_DURATION_MS, easing = FastOutSlowInEasing)) togetherWith
+                    fadeOut(tween(ROUTE_FADE_DURATION_MS, easing = FastOutSlowInEasing))
+            } else {
+                directionalSlideTransform(transitionDirection)
             }
         },
         popTransitionSpec = {

@@ -106,19 +106,22 @@ object AppText {
         return (if (language == AppLanguage.English)GeneratedCopy.en else GeneratedCopy.vi)[index]
     }
 
+    /** Translate a built-in/onboarding task title without altering user-authored custom titles. */
+    fun taskTitle(savedTitle: String): String = builtIn(savedTitle)
+
     /** App-generated history titles may predate the current locale. User notes never enter here. */
     fun history(value: String): String {
         for ((prefix, key) in listOf("SOLD · " to TextKey.HistoryTreeSold, "REMOVED · " to TextKey.HistoryTreeRemoved)) {
-            if (value.startsWith(prefix))return text(key, value.removePrefix(prefix))
+            if (value.startsWith(prefix)) return text(key, builtIn(value.removePrefix(prefix)))
         }
         val exact = builtIn(value)
-        if (exact != value)return exact
+        if (exact != value) return exact
         for (pattern in historyPatterns) {
             val matched = pattern.regex.matchEntire(value) ?: continue
             val arguments = arrayOfNulls<Any?>(pattern.slots.maxOrNull()?.plus(1) ?: 0)
             pattern.slots.forEachIndexed { group, slot ->
                 val captured = matched.groupValues[group + 1]
-                arguments[slot] = if (pattern.key == TextKey.CopyBoSuuTam0C3b9c2)builtIn(captured)else captured
+                arguments[slot] = builtIn(captured)
             }
             return text(pattern.key, *arguments)
         }

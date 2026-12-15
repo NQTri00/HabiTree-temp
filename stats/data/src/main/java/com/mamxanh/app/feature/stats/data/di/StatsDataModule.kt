@@ -56,8 +56,8 @@ val statsDataModule =
                         it.spent,
                         it.careDays,
                         it.milestones,
-                        it.consistent,
-                        it.improve,
+                        AppText.category(it.consistent),
+                        AppText.category(it.improve),
                         snapshot.protectionTickets,
                         statistics.load().recentDailyCompletions,
                     )

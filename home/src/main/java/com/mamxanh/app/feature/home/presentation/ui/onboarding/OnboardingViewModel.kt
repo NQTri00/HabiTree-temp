@@ -69,6 +69,11 @@ class OnboardingViewModel(
 
     fun acknowledgeCompletion() {
         savedState.remove<String>("operationKey")
+        update(state.value.copy(submitting = false, completionMessage = null))
+    }
+
+    fun resetForEntry() {
+        savedState.remove<String>("operationKey")
         update(OnboardingState())
     }
 

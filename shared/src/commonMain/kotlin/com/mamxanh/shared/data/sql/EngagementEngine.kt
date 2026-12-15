@@ -132,7 +132,14 @@ class EngagementEngine(
                         } else {
                             if (!a.skip) {
                                 if (meta("free_seed_available") == "1" && num("SELECT COUNT(*) FROM trees") == 0L) {
-                                    exec("UPDATE inventory SET quantity=quantity-1 WHERE item='snake' AND quantity>0")
+                                    val oldStarter =
+                                        if (num("SELECT COALESCE(quantity,0) FROM inventory WHERE item='snake'") > 0L) {
+                                            "snake"
+                                        } else {
+                                            "succulent"
+                                        }
+                                    exec("UPDATE inventory SET quantity=quantity-1 WHERE item=? AND quantity>0", oldStarter)
+                                    exec("DELETE FROM inventory WHERE item=? AND quantity<=0", oldStarter)
                                     exec("INSERT OR IGNORE INTO inventory VALUES(?,0)", a.seed)
                                     exec("UPDATE inventory SET quantity=quantity+1 WHERE item=?", a.seed)
                                     put("starter_species", a.seed)
@@ -790,7 +797,7 @@ class EngagementEngine(
                     FocusSession(
                         it.string(0),
                         it.long(1),
-                        it.string(2),
+                        AppText.taskTitle(it.string(2)),
                         it.string(3),
                         it.long(4),
                         it.long(5),

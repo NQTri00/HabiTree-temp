@@ -74,7 +74,7 @@ private val MATTED_STAGE_COUNTS: Map<String, Int> =
         "pine" to 12,
     )
 
-private const val BITMAP_CACHE_CAPACITY = 32
+private const val BITMAP_CACHE_CAPACITY = 96
 private const val LAYER_CACHE_CAPACITY = 16
 private const val STAGE_CROSSFADE_MS = 280
 private const val DEAD_SATURATION = 0.18f
@@ -244,7 +244,7 @@ private fun MattedStageBitmapImage(
             asyncBitmap
         }
     if (decoded == null) {
-        BioFallbackPlant(species, modifier, dead, tint)
+        Box(modifier)
         return
     }
     val profile = if (animated) speciesMotionProfileFor(species) else null

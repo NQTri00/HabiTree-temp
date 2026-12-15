@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.mamxanh.app.core.components.localization.ProvideAppLanguage
 import com.mamxanh.app.feature.tasks.domain.usecase.ResolveTaskReminderUseCase
 import com.mamxanh.app.feature.tasks.domain.usecase.TaskReminderDestination
 import com.mamxanh.app.feature.tasks.presentation.timer.FocusRuntimeViewModel
@@ -50,16 +51,18 @@ fun MamXanhApp(
         if (destination == null) currentOnIncomingHandled(id) else reminderDestination = destination
     }
 
-    BioNativeHost(
-        storage,
-        externalTree = incomingEntity?.takeIf { it < 0 }?.let { -it },
-        externalRoute =
-            when (reminderDestination) {
-                TaskReminderDestination.Focus -> "FOCUS"
-                TaskReminderDestination.Insights -> "INSIGHTS"
-                null -> ""
-            },
-        externalTask = incomingTask ?: 0,
-        onExternalHandled = { incomingEntity?.let(currentOnIncomingHandled) },
-    )
+    ProvideAppLanguage {
+        BioNativeHost(
+            storage,
+            externalTree = incomingEntity?.takeIf { it < 0 }?.let { -it },
+            externalRoute =
+                when (reminderDestination) {
+                    TaskReminderDestination.Focus -> "FOCUS"
+                    TaskReminderDestination.Insights -> "INSIGHTS"
+                    null -> ""
+                },
+            externalTask = incomingTask ?: 0,
+            onExternalHandled = { incomingEntity?.let(currentOnIncomingHandled) },
+        )
+    }
 }

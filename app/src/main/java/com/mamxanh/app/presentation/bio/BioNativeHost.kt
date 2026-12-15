@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.mamxanh.app.core.components.localization.AppLanguageController
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.data.TaskReminders
 import com.mamxanh.app.feature.home.presentation.ui.home.HomeAction
@@ -59,6 +60,18 @@ import org.koin.compose.koinInject
         home.dispatch(HomeAction.Refresh)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val activeLanguage = AppLanguageController.activeLanguage
+    LaunchedEffect(activeLanguage) {
+        if (!world.loading) {
+            try {
+                refresh()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.util.Log.w("BioNativeHost", "Language refresh failed", failure)
+            }
+        }
+    }
     LaunchedEffect(storage, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             merge(
