@@ -19,7 +19,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
-import com.mamxanh.app.feature.garden.presentation.ui.livinggarden.Encyclopedia
 import com.mamxanh.core.ui.R
 
 private object GardenTokens {
