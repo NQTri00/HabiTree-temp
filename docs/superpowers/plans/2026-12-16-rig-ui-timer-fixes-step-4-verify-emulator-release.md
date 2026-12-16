@@ -11,4 +11,4 @@
   - Navigate across all 7 Type 2 plants in Garden -> Plant Detail (`bamboo`, `tideweaver`, `crucible`, `phoenix`, `willow`, `pitcher`, `parasol`) and visually inspect captures proving zero resize/shift/blip glitch and `CRASH= False`.
   - Capture `Cụm Nấm Tán Sương` (`parasol`) hero across consecutive seconds proving the water countdown pill width and 2-line plant name wrap never bounce.
   - Stop `Small_Phone` cleanly (`adb emu kill`).
-- [ ] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-polish-timer-a7ae671d` (`ID=484715576`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
+- [x] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-polish-timer-a7ae671d` (`ID=484715576`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
