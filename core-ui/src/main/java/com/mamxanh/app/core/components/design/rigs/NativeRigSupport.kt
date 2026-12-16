@@ -21,7 +21,7 @@ internal data class RigSpritePack(
     val jsonFiles: Map<String, String>,
 )
 
-private val rigPackCache = LruCache<String, RigSpritePack>(4)
+private val rigPackCache = LruCache<String, RigSpritePack>(12)
 
 @Composable
 internal fun rememberRigSpritePack(

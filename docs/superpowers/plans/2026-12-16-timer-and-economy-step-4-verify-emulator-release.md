@@ -13,4 +13,4 @@
   - Example/Template tasks screen proving distinct category icons.
   - Dynamic launcher icon alias (`dumpsys package`) + Android launcher drawer screenshot.
   - Stop emulator cleanly.
-- [ ] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-generic-rigs-5229d755` (`ID=484065499`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
+- [x] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-generic-rigs-5229d755` (`ID=484065499`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.

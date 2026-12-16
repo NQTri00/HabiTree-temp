@@ -41,6 +41,7 @@ import com.mamxanh.core.ui.R
     spacing: Float = AppTypography.TRACKING_0,
     align: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
+    tabularNums: Boolean = false,
 ) {
     val monoFont = LocalBioMonoFont.current
     Text(
@@ -81,6 +82,7 @@ import com.mamxanh.core.ui.R
             },
         style =
             LocalTextStyle.current.copy(
+                fontFeatureSettings = if (tabularNums) "tnum" else null,
                 platformStyle =
                     androidx.compose.ui.text
                         .PlatformTextStyle(includeFontPadding = false),

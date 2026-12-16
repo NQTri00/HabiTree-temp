@@ -1861,7 +1861,11 @@ internal fun ModularSpriteRigCanvas(
                 ?.jsonFiles
                 ?.get("rig_scene.json")
                 ?.let(::parseGenericRigScene)
-                ?.let(::GenericRigRuntime)
+                ?.let { scene ->
+                    GenericRigRuntime(scene).apply {
+                        step(0f, windScale, stageProgress)
+                    }
+                }
         }
     if (pack == null || runtime == null) {
         placeholder()

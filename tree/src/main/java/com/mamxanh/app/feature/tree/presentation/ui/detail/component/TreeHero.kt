@@ -220,9 +220,10 @@ fun TreeHero(
                         stringResource(R.string.copy_can_tuoi_a0957f)
                     },
                     "water",
+                    tabularNums = true,
                 )
                 if (fertilizerCountdown != null) {
-                    BioTag(fertilizerCountdown, "fertilizer")
+                    BioTag(fertilizerCountdown, "fertilizer", tabularNums = true)
                 }
             }
         }

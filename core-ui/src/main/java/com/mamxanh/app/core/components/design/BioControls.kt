@@ -177,6 +177,7 @@ import com.mamxanh.core.ui.R
     icon: String = "",
     dot: Boolean = false,
     modifier: Modifier = Modifier,
+    tabularNums: Boolean = false,
 ) {
     Row(
         modifier
@@ -193,7 +194,15 @@ import com.mamxanh.core.ui.R
     ) {
         if (dot)Box(Modifier.size(AppDimensions.Dp5).background(bp.deep, RoundedCornerShape(50)))
         if (icon.isNotBlank())Bi(icon, size = AppIcons.SIZE_12)
-        Bt(text, size = AppTypography.SIZE_11, tint = bp.deep, line = AppTypography.LINE_HEIGHT_15_4)
+        Bt(
+            text,
+            size = AppTypography.SIZE_11,
+            tint = bp.deep,
+            mono = tabularNums,
+            line = AppTypography.LINE_HEIGHT_15_4,
+            maxLines = 1,
+            tabularNums = tabularNums,
+        )
     }
 }
 

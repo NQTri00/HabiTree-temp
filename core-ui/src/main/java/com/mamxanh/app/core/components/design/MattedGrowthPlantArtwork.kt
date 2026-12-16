@@ -172,18 +172,6 @@ fun MattedGrowthPlantArtwork(
             windScale = windScale,
             interactive = false,
             modifier = modifier.alpha(targetAlpha),
-            placeholder = {
-                MattedStageBitmapImage(
-                    species = species,
-                    stageIndex = stageIndex,
-                    modifier = modifier.alpha(targetAlpha),
-                    dead = dead,
-                    tint = tint,
-                    colorFilter = colorFilter,
-                    animated = false,
-                    interactive = false,
-                )
-            },
         )
     } else if (reducedMotion || tint != null) {
         MattedStageBitmapImage(

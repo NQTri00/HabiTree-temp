@@ -2,6 +2,7 @@ package com.mamxanh.app
 
 import com.mamxanh.app.core.components.design.commerceProducts
 import com.mamxanh.app.core.components.design.rigs.crucGlowEnvelope
+import com.mamxanh.shared.data.sql.liveFocusSeconds
 import com.mamxanh.shared.model.PlantRenderType
 import com.mamxanh.shared.model.lifecycleProfile
 import com.mamxanh.shared.model.lifecycleProfiles
@@ -69,5 +70,17 @@ class PlantDataDrivenThemeAndGlowTest {
         assertEquals(13500, plantSaleValue(4500, 12))
         assertEquals(150, plantSaleValue(200, 3))
         assertEquals(0, plantSaleValue(0, 1))
+    }
+
+    @Test
+    fun liveFocusSecondsTracksElapsedWithoutJumpingBackward() {
+        // Running for 4s without DB TICK still reports exact live seconds (never stale 0s)
+        assertEquals(4L, liveFocusSeconds(storedSeconds = 0L, target = 900L, state = "RUNNING", tick = 10_000L, elapsedNow = 14_200L))
+        // Screen off for 15s while RUNNING advances full 15s (not clamped to 2s)
+        assertEquals(25L, liveFocusSeconds(storedSeconds = 10L, target = 900L, state = "RUNNING", tick = 20_000L, elapsedNow = 35_500L))
+        // Paused session stays frozen regardless of elapsed time
+        assertEquals(25L, liveFocusSeconds(storedSeconds = 25L, target = 900L, state = "PAUSED", tick = 0L, elapsedNow = 95_000L))
+        // Clamped cleanly at target
+        assertEquals(900L, liveFocusSeconds(storedSeconds = 890L, target = 900L, state = "RUNNING", tick = 10_000L, elapsedNow = 50_000L))
     }
 }

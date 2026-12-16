@@ -360,7 +360,13 @@ class EngagementEngine(
         if (r.string(5) == "RUNNING") {
             if (taskId != 0L) {
                 phase.timer(taskId, "TICK")
-                seconds = num("SELECT seconds FROM sessions WHERE task_id=? AND date=?", taskId, r.string(2))
+                val sRow =
+                    rows("SELECT seconds,tick,running FROM sessions WHERE task_id=? AND date=?", 3, taskId, r.string(2))
+                        .firstOrNull()
+                seconds = sRow?.long(0) ?: seconds
+                if (sRow != null && sRow.int(2) == 1 && sRow.long(1) > 0L) {
+                    nextTick = sRow.long(1)
+                }
             } else if (r.string(7) == clock.zone() && r.string(2) == clock.date()) {
                 val lastTick = r.long(6)
                 val remaining = (r.long(3) - seconds).coerceAtLeast(0L)
@@ -797,16 +803,28 @@ class EngagementEngine(
                 }
             EngagementSnapshot(
                 meta("onboarded", "1") == "1",
-                rows("SELECT id,task_id,title,date,target,seconds,state FROM focus_sessions ORDER BY at DESC LIMIT 50", 7).map {
+                rows("SELECT id,task_id,title,date,target,seconds,state,tick FROM focus_sessions ORDER BY at DESC LIMIT 50", 8).map {
+                    val target = it.long(4)
+                    val storedSeconds = it.long(5)
+                    val state = it.string(6)
+                    val tick = it.long(7)
+                    val liveSeconds =
+                        liveFocusSeconds(
+                            storedSeconds = storedSeconds,
+                            target = target,
+                            state = state,
+                            tick = tick,
+                            elapsedNow = clock.elapsed(),
+                        )
                     FocusSession(
                         it.string(0),
                         it.long(1),
                         AppText.taskTitle(it.string(2)),
                         it.string(3),
-                        it.long(4),
-                        it.long(5),
-                        it.string(6),
-                        it.string(6) == "BREAK",
+                        target,
+                        liveSeconds,
+                        state,
+                        state == "BREAK",
                     )
                 },
                 review,
@@ -987,4 +1005,16 @@ class EngagementEngine(
             exec("INSERT INTO reminder_deliveries VALUES(?,?,?,?)", id, date, kind, clock.now())
             true
         }
+}
+
+fun liveFocusSeconds(
+    storedSeconds: Long,
+    target: Long,
+    state: String,
+    tick: Long,
+    elapsedNow: Long,
+): Long {
+    if (state != "RUNNING" || tick <= 0L) return storedSeconds.coerceIn(0L, target.coerceAtLeast(0L))
+    val elapsedDelta = ((elapsedNow - tick) / 1000L).coerceAtLeast(0L)
+    return (storedSeconds + elapsedDelta).coerceAtMost(target.coerceAtLeast(0L))
 }

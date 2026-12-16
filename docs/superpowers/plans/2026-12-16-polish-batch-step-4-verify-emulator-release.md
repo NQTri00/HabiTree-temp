@@ -13,4 +13,4 @@
   - Shop screen screenshot proving seeds are sorted by price low → high.
   - Launcher icon alias state (`dumpsys package`) + home screen screenshot after selecting a colored home plant (`crucible` / `phoenix`) proving the app icon changes color.
   - Stop emulator cleanly.
-- [ ] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-generic-rigs-5229d755` (`ID=484065499`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`, and report verified results + links.
+- [x] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified APKs, delete superseded release `android-generic-rigs-5229d755` (`ID=484065499`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`, and report verified results + links.
