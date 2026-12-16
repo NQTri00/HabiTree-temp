@@ -82,3 +82,39 @@ Periodically commit and push coherent, validated code checkpoints during ongoing
 
 Treat publishing as part of ongoing work. Apply the migration stop condition
 above after each checkpoint.
+
+# Plant rendering & asset architecture
+
+- **Two renderers only:** Type 1 (`MATTED_LAYERS` for legacy species) and Type 2 (`MODULAR_SPRITE_RIG` for modular HTML rigs). Every Type 2 species MUST run on the single 100% plant-agnostic `ModularSpriteRigRenderer.kt` + `ModularRigPrimitives.kt` engine driven purely by `core-ui/src/main/assets/plant_rigs/<id>/rig_scene.json` and WebP sprites. Never add per-species Kotlin driver classes or species-name branches.
+- **Data-driven species config:** Stage count, price, rarity, render type, `rigAssetDir`, and theme palette (`SpeciesThemeSpec`) live in `TreeLifecycle.kt` (never hardcoded in UI). When adding any species, register it in `TreeLifecycle.kt`, `GameModels.kt`, `HomeSpecies.kt`, `AppText.kt`, `localization/strings/common.yaml` (`tools/localization/generate.py`), `bio_reference.json`, `HabiTreeLauncherIcon.kt`, and regenerate launcher icons + manifest aliases via `tools/localization/generate_launcher_icons.py`.
+- **Type 2 motion, glow & framing invariants:**
+  - Default Type 2 `timeScale` is `0.5` (half HTML speed). Crucible glow uses a 3.0s smooth glow-up/fade-out + 2.0s completely faded rest gap with `additive: false` (additive blending washes out on light pastel cards).
+  - Keep `rigPackCache` capacity >= total Type 2 species count (currently `12`) to prevent cache eviction while browsing; never flash a differently framed static `plant_growth` PNG placeholder inside `ModularSpriteRigCanvas`; initialize `runtime.step(0f, ...)` before frame 0.
+  - Composite static `plant_growth/<id>/stage_1..N.png` at the exact rig canvas framing (downscaled to 512x512) so soil mounds align horizontally. Animate plants ONLY on Home, Plant Detail, and Collection (static in Garden grid). Keep click-to-poke disabled and accessories removed.
+
+# Product & UI invariants (user-confirmed)
+
+- **Sorting & economy:** Sort both Shop seeds and Collection (Encyclopedia) by price low → high. Plant sell value is `(seedPrice * currentStage) / 4`. Daily coin cap applies ONLY to daily tasks (never selling plants, purchases, or ads). Custom task reward is user-editable `0 <= n <= 50` (clamped to `50`, leading zeros stripped).
+- **Layout & typography stability:**
+  - Clamp Garden card plant names to `maxLines = 1` with `TextOverflow.Ellipsis` (`"..."`) so adjacent cards stay horizontally aligned.
+  - Render countdown pills (`Đủ nước · HH:MM:SS`, fertilizer countdown) with `mono = true` (`LocalBioMonoFont`) + `tnum` — `GardenFontFamily` lacks an OpenType `tnum` table and proportional digits jitter pill width by ~7px, causing 2-line plant names to bounce word wraps.
+  - Show Garden watered/fertilized status as upper-right icon tags, not stacked multi-row text.
+- **Navigation, theming, icons & localization:**
+  - Plant Detail theme color follows the inspected plant; all other screens follow the Home-pinned plant with smooth ~1s color transitions, and the Android launcher icon alias (`HabiTreeLauncherIcon`) updates to match the Home plant.
+  - Plant Detail left/right navigation slides in opposite directions matching arrow direction; screens open at scroll top with smooth horizontal transitions.
+  - Share `taskCategoryIcon(category, timer)` across both Task List and Example/Template tasks (distinct icon per category; clock for all timer tasks).
+  - Shop actions are `Buy` and `Buy & plant`; basic watering can is inventory-only (not sold in shop); fertilizers in Inventory are unclickable display items.
+  - Switching language updates in-place with zero black flash and zero Vietnamese leaks in English mode (including onboarding, templates, timeline, popups, and dynamic task re-translation).
+
+# Timer & state accuracy invariants
+
+- **Single ticker owner:** `TaskTimerViewModel` MUST skip any `sessions` row owned by an active `focus_sessions` row (`FocusRuntimeViewModel`). Running both tickers on the same task emits `storage.changes` every 1s and snaps the UI backward to stale persisted values.
+- **No small tick clamps & live snapshots:** Never clamp timer tick deltas to `.coerceIn(0, 2)` (screen-off / Doze / 5s persists exceed 2s). `EngagementEngine.snapshot()` MUST compute exact live seconds via `liveFocusSeconds(...)` on every read and keep `focus_sessions.tick` synced with `sessions.tick` so pause/resume, screen off/on (timer stays live when screen turns off, pauses on app switch/screen change), and mid-run refreshes never reset backward or glitch up/down.
+- **Zero empty-state flash:** Preload/retain state across route transitions and adjacent plant browsing so screens never flash 0 coins, empty garden, or "plant left the garden".
+
+# Windows tooling, emulator & slim APK runbook
+
+- **PowerShell guardrails:** Never use `Get-CimInstance` (can hang on WMI); check RAM via `[Microsoft.VisualBasic.Devices.ComputerInfo]`. Always pass `-Recurse -Force` when cleaning `Small_Phone.avd\*.lock` (`hardware-qemu.ini.lock` is a directory and blocks forever without `-Recurse`).
+- **Headless emulator:** Cold-boot `Small_Phone` with `-no-window -gpu auto -no-snapshot-load -no-snapshot-save -memory 2048 -no-audio -no-boot-anim` (avoid `-gpu swiftshader_indirect`, which fails `opengl32sw` and hangs QEMU). Always shut down cleanly with `adb emu kill`.
+- **Compact APKs & dead-asset hygiene:** Delete stale `app/build/outputs/apk/*/*.apk` before final packaging so AGP's incremental Zipflinger does not leave uncompacted dead holes (prevented ~190 MB of zombie bloat). Verify both APKs with `zipalign -c 4` and `apksigner verify`. Remove dead legacy drawables/code instead of shipping unused files.
+- **GitHub releases:** Upload APKs via `curl.exe --data-binary "@$path"` (never `Invoke-RestMethod -InFile`), set `target_commitish` to `y-tuong/quangtri`, confirm `NEW_ASSETS_COUNT=2`, and delete all superseded releases + tags (`REMAINING_COUNT=1`). Exclude `GEMINI.md`, `tools/localization/__pycache__/`, and APK binaries from Git.
