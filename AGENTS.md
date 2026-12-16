@@ -8,6 +8,12 @@ Whenever a task is split into multiple steps (for example, 5 steps), apply the f
 
 For any plant animation or motion change, static Compose previews alone NEVER verify animation (Compose inspection mode freezes animation). You MUST capture real multi-frame animation renders (at minimum `t=0`, peak+, peak- on the real Android runtime or identical offscreen Canvas/Bitmap renderer) and visually inspect a pixel-diff motion heatmap proving: (1) soil and anchored trunk stay static (zero soil sway), (2) mature branches/leaves move independently with coherent small phase lags matching `E:\Workspace\plant-growth-layers\habitree-true-components-9stages.html`, and (3) early stages have zero horizontal stretch and zero detached static tips.
 
+# Systemic auditing (no example-only patching)
+
+Never search only for the user's single cited example, patch that one spot, and declare completion. Whenever a defect class is reported (empty-state flashes on navigation, language leaks, legacy asset fallbacks, card misalignment, countdown jitter, timer drift, or unused code/assets), audit **every** screen, repository, state owner, and asset path in the codebase for the full class of issue before implementing fixes.
+
+When accuracy and visual/motion fidelity are critical (such as plant animation, stage transitions, or asset alignment), work **one plant at a time and one phase at a time** rather than batching unchecked assumptions across many species.
+
 # Autonomous execution
 
 Do not ask the user for confirmation or next-step choices. If a required fix, verification step, or improvement is identified within scope, execute it directly, verify it, and report the verified result.
@@ -25,6 +31,17 @@ Treat all of `E:\Workspace` as one project space:
 Read [the Android agent guide](.agent/README.md) and the relevant guides under
 `.agent/android/` before changing the Android project. Use those guides as the
 target architecture for migrations and as the rules for new Android work.
+
+# Data-driven & generic plant architecture
+
+- **Single source of truth for species metadata:** Species palettes, stage counts, pricing, render types, localization (`localization/strings/*.yaml` → `tools/localization/generate.py`), and dynamic launcher icon aliases (`tools/localization/generate_launcher_icons.py`) MUST be driven from canonical data and generators, never hardcoded per species in UI screens or ViewModels.
+- **One generic renderer per render type:** Plants sharing a render type MUST share one plant-agnostic renderer (`ModularSpriteRigRenderer` + `rig_scene.json` + WebP sprites for Type 2; `MattedGrowthPlantArtwork` for Type 1). When a new plant needs a new visual or motion mechanic, add a **reusable generic primitive** to the shared engine rather than creating a per-species Kotlin file.
+- **Zero-glitch rig loading & caching:** Size rig sprite caches (`LruCache`) above the active Type 2 species count so browsing plants never evicts and reloads packs; avoid flashing mismatched static placeholders over live rigs, and pre-step frame 0 before the first draw.
+
+# Single-owner state & timer discipline
+
+- **One owner per mutable timer/session:** Never allow two background tickers or ViewModels to tick or pause the same persisted session concurrently.
+- **Monotonic live snapshots:** Compute live running countdowns from monotonic elapsed time (`SystemClock.elapsedRealtime()` / `clock.elapsed()`) on every snapshot read so mid-run refreshes never snap backward to a stale periodic DB write. Flush exact elapsed time on pause/recovery without artificial small-second clamps.
 
 # Stop condition for the current Android architecture migration
 
@@ -66,6 +83,13 @@ Render the real composables. Do not crop components out of a screen image or use
 
 Keep task files, downloads, build caches, and temporary files on E: or the existing tools under D:. Do not install tools or create temporary files on C:.
 
+# Real-runtime visual, layout & motion verification
+
+- **Never treat a passing build or static preview as proof of runtime visuals or motion.** For UI, icon, sorting, or layout changes, verify on the real Android emulator (`Small_Phone` headless `-no-window -gpu auto`) and visually inspect fresh screenshots (`read_file`) side by side against the reference web/HTML output.
+- **Verify dynamic UI metrics, not just one frame:** For live counters or ticking badges, measure rendered `uiautomator` bounds across consecutive seconds. Do not assume custom fonts support OpenType `tnum` — verify 0px width variation and use a true monospace font when needed so sibling text never re-wraps.
+- **Verify animation & glow with pixel-diff heatmaps:** Capture multi-frame renders across a full motion/glow cycle on the live emulator and inspect a 3-panel comparison (`frame A | frame B | diff heatmap`) proving `0.0%` soil/root sway, visible upper-body/FX motion matching the HTML reference, and `CRASH=False` in `logcat`.
+- **Verify system-level effects directly:** For dynamic launcher icons, check both `dumpsys package` enabled aliases and an actual Android App Drawer screenshot.
+
 # Memory and responsiveness
 
 Always monitor memory pressure and computer responsiveness during Android Studio, Compose preview, Gradle, Kotlin compiler, and emulator work. Check available RAM and task-owned process memory before starting heavy work, periodically during sustained work, and immediately if the computer starts lagging or Android Studio reports heap exhaustion. Treat lag as a reason to inspect memory pressure; do not assume every slowdown is a heap overflow.
@@ -83,38 +107,8 @@ Periodically commit and push coherent, validated code checkpoints during ongoing
 Treat publishing as part of ongoing work. Apply the migration stop condition
 above after each checkpoint.
 
-# Plant rendering & asset architecture
+# Windows tooling, compact APK & release runbook
 
-- **Two renderers only:** Type 1 (`MATTED_LAYERS` for legacy species) and Type 2 (`MODULAR_SPRITE_RIG` for modular HTML rigs). Every Type 2 species MUST run on the single 100% plant-agnostic `ModularSpriteRigRenderer.kt` + `ModularRigPrimitives.kt` engine driven purely by `core-ui/src/main/assets/plant_rigs/<id>/rig_scene.json` and WebP sprites. Never add per-species Kotlin driver classes or species-name branches.
-- **Data-driven species config:** Stage count, price, rarity, render type, `rigAssetDir`, and theme palette (`SpeciesThemeSpec`) live in `TreeLifecycle.kt` (never hardcoded in UI). When adding any species, register it in `TreeLifecycle.kt`, `GameModels.kt`, `HomeSpecies.kt`, `AppText.kt`, `localization/strings/common.yaml` (`tools/localization/generate.py`), `bio_reference.json`, `HabiTreeLauncherIcon.kt`, and regenerate launcher icons + manifest aliases via `tools/localization/generate_launcher_icons.py`.
-- **Type 2 motion, glow & framing invariants:**
-  - Default Type 2 `timeScale` is `0.5` (half HTML speed). Crucible glow uses a 3.0s smooth glow-up/fade-out + 2.0s completely faded rest gap with `additive: false` (additive blending washes out on light pastel cards).
-  - Keep `rigPackCache` capacity >= total Type 2 species count (currently `12`) to prevent cache eviction while browsing; never flash a differently framed static `plant_growth` PNG placeholder inside `ModularSpriteRigCanvas`; initialize `runtime.step(0f, ...)` before frame 0.
-  - Composite static `plant_growth/<id>/stage_1..N.png` at the exact rig canvas framing (downscaled to 512x512) so soil mounds align horizontally. Animate plants ONLY on Home, Plant Detail, and Collection (static in Garden grid). Keep click-to-poke disabled and accessories removed.
-
-# Product & UI invariants (user-confirmed)
-
-- **Sorting & economy:** Sort both Shop seeds and Collection (Encyclopedia) by price low → high. Plant sell value is `(seedPrice * currentStage) / 4`. Daily coin cap applies ONLY to daily tasks (never selling plants, purchases, or ads). Custom task reward is user-editable `0 <= n <= 50` (clamped to `50`, leading zeros stripped).
-- **Layout & typography stability:**
-  - Clamp Garden card plant names to `maxLines = 1` with `TextOverflow.Ellipsis` (`"..."`) so adjacent cards stay horizontally aligned.
-  - Render countdown pills (`Đủ nước · HH:MM:SS`, fertilizer countdown) with `mono = true` (`LocalBioMonoFont`) + `tnum` — `GardenFontFamily` lacks an OpenType `tnum` table and proportional digits jitter pill width by ~7px, causing 2-line plant names to bounce word wraps.
-  - Show Garden watered/fertilized status as upper-right icon tags, not stacked multi-row text.
-- **Navigation, theming, icons & localization:**
-  - Plant Detail theme color follows the inspected plant; all other screens follow the Home-pinned plant with smooth ~1s color transitions, and the Android launcher icon alias (`HabiTreeLauncherIcon`) updates to match the Home plant.
-  - Plant Detail left/right navigation slides in opposite directions matching arrow direction; screens open at scroll top with smooth horizontal transitions.
-  - Share `taskCategoryIcon(category, timer)` across both Task List and Example/Template tasks (distinct icon per category; clock for all timer tasks).
-  - Shop actions are `Buy` and `Buy & plant`; basic watering can is inventory-only (not sold in shop); fertilizers in Inventory are unclickable display items.
-  - Switching language updates in-place with zero black flash and zero Vietnamese leaks in English mode (including onboarding, templates, timeline, popups, and dynamic task re-translation).
-
-# Timer & state accuracy invariants
-
-- **Single ticker owner:** `TaskTimerViewModel` MUST skip any `sessions` row owned by an active `focus_sessions` row (`FocusRuntimeViewModel`). Running both tickers on the same task emits `storage.changes` every 1s and snaps the UI backward to stale persisted values.
-- **No small tick clamps & live snapshots:** Never clamp timer tick deltas to `.coerceIn(0, 2)` (screen-off / Doze / 5s persists exceed 2s). `EngagementEngine.snapshot()` MUST compute exact live seconds via `liveFocusSeconds(...)` on every read and keep `focus_sessions.tick` synced with `sessions.tick` so pause/resume, screen off/on (timer stays live when screen turns off, pauses on app switch/screen change), and mid-run refreshes never reset backward or glitch up/down.
-- **Zero empty-state flash:** Preload/retain state across route transitions and adjacent plant browsing so screens never flash 0 coins, empty garden, or "plant left the garden".
-
-# Windows tooling, emulator & slim APK runbook
-
-- **PowerShell guardrails:** Never use `Get-CimInstance` (can hang on WMI); check RAM via `[Microsoft.VisualBasic.Devices.ComputerInfo]`. Always pass `-Recurse -Force` when cleaning `Small_Phone.avd\*.lock` (`hardware-qemu.ini.lock` is a directory and blocks forever without `-Recurse`).
-- **Headless emulator:** Cold-boot `Small_Phone` with `-no-window -gpu auto -no-snapshot-load -no-snapshot-save -memory 2048 -no-audio -no-boot-anim` (avoid `-gpu swiftshader_indirect`, which fails `opengl32sw` and hangs QEMU). Always shut down cleanly with `adb emu kill`.
-- **Compact APKs & dead-asset hygiene:** Delete stale `app/build/outputs/apk/*/*.apk` before final packaging so AGP's incremental Zipflinger does not leave uncompacted dead holes (prevented ~190 MB of zombie bloat). Verify both APKs with `zipalign -c 4` and `apksigner verify`. Remove dead legacy drawables/code instead of shipping unused files.
-- **GitHub releases:** Upload APKs via `curl.exe --data-binary "@$path"` (never `Invoke-RestMethod -InFile`), set `target_commitish` to `y-tuong/quangtri`, confirm `NEW_ASSETS_COUNT=2`, and delete all superseded releases + tags (`REMAINING_COUNT=1`). Exclude `GEMINI.md`, `tools/localization/__pycache__/`, and APK binaries from Git.
+- **Avoid hanging PowerShell calls:** Never use `Get-CimInstance` for RAM/process checks (WMI can stall); use `.NET` `Microsoft.VisualBasic.Devices.ComputerInfo` and `Get-Process`. Always pass `-Recurse -Force` when removing AVD `*.lock` paths because `hardware-qemu.ini.lock` is a directory and `Remove-Item` without `-Recurse` blocks indefinitely waiting for stdin.
+- **Compact APKs & dead-asset hygiene:** AGP's incremental packager can leave large uncompacted dead holes in existing `.apk` files after assets are deleted. Delete stale `app-debug.apk` and `app-fullAccess.apk` before final packaging, verify `zipalign -c 4` and `apksigner verify`, and periodically inspect APK zip entries vs on-disk size to catch unused `drawable-nodpi` or unreachable legacy code.
+- **Reliable GitHub APK releases:** Upload APKs with `curl.exe --data-binary` (streaming), set `target_commitish` to the working branch, verify `NEW_ASSETS_COUNT` matches expected assets before deleting superseded releases and tags, and confirm `REMAINING_COUNT=1`.

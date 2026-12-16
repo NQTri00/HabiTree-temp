@@ -13,4 +13,4 @@
   3. Dynamic cyan theme & `Icon_ferrovine` launcher alias enabled, `CRASH= False`.
   - Visually inspect `ferrovine_motion_verify.png` via `read_file`.
   - Stop `Small_Phone` cleanly (`adb emu kill`).
-- [ ] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified compact APKs, delete superseded release `android-clean-52mb-30871557` (`ID=485120097`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
+- [x] **4.3:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified compact APKs, delete superseded release `android-clean-52mb-30871557` (`ID=485120097`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
