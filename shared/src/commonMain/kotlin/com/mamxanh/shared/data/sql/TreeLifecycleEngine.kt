@@ -311,7 +311,7 @@ class TreeLifecycleEngine(
             ) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyChiBanCayTruongThanhConSong9b1510))
             }
-            val nominal = if (r.free) 0 else lifecycleProfile(r.species).salePrice
+            val nominal = treeStatus(r.sim, lifecycleProfile(r.species), r.free).salePrice
             val granted = nominal
             ActionResult(true, AppText.text(TextKey.CopyGia0XuThucNhan1XuHomNay197b09, nominal, granted), nominal, granted)
         }
@@ -335,7 +335,7 @@ class TreeLifecycleEngine(
                 ) {
                     return@transaction ActionResult(false, AppText.text(TextKey.CopyChiBanCayTruongThanhConSong9b1510))
                 }
-                nominal = if (r.free) 0 else lifecycleProfile(r.species).salePrice
+                nominal = treeStatus(r.sim, lifecycleProfile(r.species), r.free).salePrice
                 val receipt = PhaseOneEngine(db, clock).creditUncapped("sale:$id", "TREE_SALE", id.toString(), nominal)
                 if (!receipt.success) return@transaction receipt
                 granted = receipt.granted

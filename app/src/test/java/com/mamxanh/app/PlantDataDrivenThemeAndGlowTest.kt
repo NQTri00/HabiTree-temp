@@ -1,9 +1,11 @@
 package com.mamxanh.app
 
+import com.mamxanh.app.core.components.design.commerceProducts
 import com.mamxanh.app.core.components.design.rigs.crucGlowEnvelope
 import com.mamxanh.shared.model.PlantRenderType
 import com.mamxanh.shared.model.lifecycleProfile
 import com.mamxanh.shared.model.lifecycleProfiles
+import com.mamxanh.shared.model.plantSaleValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -51,5 +53,21 @@ class PlantDataDrivenThemeAndGlowTest {
         // Next cycle begins at t = 5.0s and peaks again at t = 6.5s
         assertEquals(0f, crucGlowEnvelope(5.0f), 1e-4f)
         assertEquals(1.0f, crucGlowEnvelope(6.5f), 1e-4f)
+    }
+
+    @Test
+    fun shopSeedsAreSortedByPriceLowToHigh() {
+        val prices = commerceProducts("seeds").map { it.price }
+        assertTrue("Shop seeds should not be empty", prices.isNotEmpty())
+        assertEquals("Shop seeds must be sorted by price low to high", prices.sorted(), prices)
+    }
+
+    @Test
+    fun plantSaleValueIsQuarterBuyPriceTimesStage() {
+        assertEquals(300, plantSaleValue(200, 6))
+        assertEquals(2025, plantSaleValue(900, 9))
+        assertEquals(13500, plantSaleValue(4500, 12))
+        assertEquals(150, plantSaleValue(200, 3))
+        assertEquals(0, plantSaleValue(0, 1))
     }
 }

@@ -116,5 +116,68 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias android:name=".launcher.Icon_bamboo"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_bamboo">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_tideweaver"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_tideweaver">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_crucible"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_crucible">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_phoenix"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_phoenix">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_willow"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_willow">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_pitcher"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_pitcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".launcher.Icon_parasol"
+            android:targetActivity=".LauncherActivity" android:exported="true"
+            android:enabled="false"
+            android:label="@string/app_name" android:icon="@mipmap/ic_habitree_parasol">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

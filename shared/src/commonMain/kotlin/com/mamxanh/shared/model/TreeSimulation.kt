@@ -151,7 +151,7 @@ fun treeStatus(
         s.plantedAt,
         s.maturedAt,
         s.deathAt,
-        if (freeStarter)0 else p.salePrice,
+        if (freeStarter) 0 else plantSaleValue(p.seedPrice, index + 1),
         s.at,
         if (mature || s.state == TreeGrowthState.DEAD)0 else ((thresholds[index + 1] - s.growthUnits).coerceAtLeast(0) + 999) / 1000,
     )

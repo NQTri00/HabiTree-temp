@@ -263,7 +263,7 @@ fun commerceProducts(tab: String): List<BioProductDisplay> =
             gardenCosmetics.filter { it.category == "TREE" }.map {
                 BioProductDisplay(it.id, it.name, it.price, permanent = it.permanent)
             }
-        else -> catalog.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
+        else -> catalog.sortedBy { it.price }.map { BioProductDisplay(it.id, it.name, it.price, seed = true, tier = it.tier) }
     }
 
 @Preview(name = "Commerce product cards", widthDp = 335, showBackground = true, locale = "en")

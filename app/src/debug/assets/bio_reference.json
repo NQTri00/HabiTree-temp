@@ -763,6 +763,69 @@
       "bg": "#eaedde",
       "deep": "#4c5c30",
       "muted": "#626c53"
+    },
+    "bamboo": {
+      "name": "Gilded Ink",
+      "hue": 44,
+      "accent": "#EAD28F",
+      "soft": "#F7ECCD",
+      "bg": "#F3ECDC",
+      "deep": "#5A4518",
+      "muted": "#726242"
+    },
+    "tideweaver": {
+      "name": "Tide Pool",
+      "hue": 206,
+      "accent": "#AED7F4",
+      "soft": "#D8ECF9",
+      "bg": "#E0ECF5",
+      "deep": "#1F4E73",
+      "muted": "#4F6A80"
+    },
+    "crucible": {
+      "name": "Solar Ember",
+      "hue": 24,
+      "accent": "#F6C28E",
+      "soft": "#FCE4CA",
+      "bg": "#F5E7D9",
+      "deep": "#7D3B14",
+      "muted": "#7B5D47"
+    },
+    "phoenix": {
+      "name": "Solstice Flame",
+      "hue": 8,
+      "accent": "#F6B7A6",
+      "soft": "#FCE0D8",
+      "bg": "#F5E6E1",
+      "deep": "#832A1F",
+      "muted": "#7D5852"
+    },
+    "willow": {
+      "name": "Starlight Indigo",
+      "hue": 236,
+      "accent": "#C5CEF5",
+      "soft": "#E2E6FA",
+      "bg": "#E7E9F5",
+      "deep": "#2D3C7A",
+      "muted": "#565E7E"
+    },
+    "pitcher": {
+      "name": "Amber Bog",
+      "hue": 36,
+      "accent": "#EBCD98",
+      "soft": "#F6E7CA",
+      "bg": "#F1E9DB",
+      "deep": "#6B471C",
+      "muted": "#72614A"
+    },
+    "parasol": {
+      "name": "Dew Mist",
+      "hue": 174,
+      "accent": "#ADE6DF",
+      "soft": "#D8F3EF",
+      "bg": "#E1F0EE",
+      "deep": "#1D5E58",
+      "muted": "#4E706C"
     }
   },
   "records": [

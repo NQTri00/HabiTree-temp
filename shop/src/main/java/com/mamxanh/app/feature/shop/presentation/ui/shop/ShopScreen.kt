@@ -109,7 +109,7 @@ fun ShopScreen(
                                 )
                             }
                         } else {
-                            items(shopCatalog, key = { it.id }) { seed ->
+                            items(shopCatalog.sortedBy { it.price }, key = { it.id }) { seed ->
                                 ShopProductCard(
                                     seed.name,
                                     AppText.text(TextKey.Copy0Xu251e68, seed.price),

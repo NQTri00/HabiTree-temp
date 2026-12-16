@@ -495,6 +495,11 @@ fun lifecycleProfileOrNull(id: String): SpeciesLifecycleProfile? =
         ?: fullAccessTestProfile.takeIf { id == it.id }
         ?: legacyPreviewProfiles.firstOrNull { it.id == id }
 
+fun plantSaleValue(
+    seedPrice: Int,
+    currentStage: Int,
+): Int = (seedPrice.coerceAtLeast(0) * currentStage.coerceAtLeast(1)) / 4
+
 fun lifecycleProfile(id: String) =
     lifecycleProfiles.firstOrNull { it.id == id }
         ?: fullAccessTestProfile.takeIf { id == it.id }

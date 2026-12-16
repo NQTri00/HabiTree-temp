@@ -35,13 +35,12 @@ for species,palette in palettes.items():
 manifest=ROOT/'app/src/main/AndroidManifest.xml'
 text=manifest.read_text(encoding='utf-8')
 if 'android:icon=' not in text:text=text.replace('android:label="@string/app_name"','android:label="@string/app_name"\n        android:icon="@mipmap/ic_habitree_succulent"',1)
-start=text.index('            <intent-filter>');end=text.index('            </intent-filter>',start)+len('            </intent-filter>')
-if '.launcher.Icon_' not in text:
-    text=text[:start]+text[end:]
-    aliases=[]
-    for species in palettes:
-        aliases.append(f'''        <activity-alias android:name=".launcher.Icon_{species}"
-            android:targetActivity=".MainActivity" android:exported="true"
+import re
+text=re.sub(r'\s*<activity-alias\b.*?</activity-alias>','',text,flags=re.DOTALL)
+aliases=[]
+for species in palettes:
+    aliases.append(f'''        <activity-alias android:name=".launcher.Icon_{species}"
+            android:targetActivity=".LauncherActivity" android:exported="true"
             android:enabled="{'true' if species=='succulent' else 'false'}"
             android:label="@string/app_name" android:icon="@mipmap/ic_habitree_{species}">
             <intent-filter>
@@ -49,6 +48,6 @@ if '.launcher.Icon_' not in text:
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>''')
-    text=text.replace('    </application>','\n'.join(aliases)+'\n    </application>')
+text=text.replace('    </application>','\n'.join(aliases)+'\n    </application>')
 manifest.write_text(text,encoding='utf-8')
 print(f'Generated {len(palettes)} tree-colored adaptive/legacy launcher icons and aliases.')

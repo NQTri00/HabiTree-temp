@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
+import com.mamxanh.app.feature.tasks.presentation.ui.list.taskCategoryIcon
 import com.mamxanh.core.ui.R
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
@@ -49,7 +50,7 @@ import com.mamxanh.shared.localization.TextKey
                     Modifier.width(AppDimensions.Dp20).height(AppDimensions.Dp28).background(bp.soft, tileShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Bi(if (t.timer)"clock"else "leaf", size = AppIcons.SIZE_20)
+                    Bi(taskCategoryIcon(t.category, t.timer), size = AppIcons.SIZE_20)
                 }
             }
             Column(

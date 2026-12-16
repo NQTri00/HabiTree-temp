@@ -10,7 +10,26 @@ import com.mamxanh.app.LauncherActivity
 /** Only launcher aliases change; the activity, application ID and stored data stay intact. */
 internal object HabiTreeLauncherIcon {
     private val species =
-        listOf("succulent", "monstera", "ficus", "snake", "cactus", "aloe", "lavender", "pilea", "cherry", "pine", "mandarin")
+        listOf(
+            "succulent",
+            "monstera",
+            "ficus",
+            "snake",
+            "cactus",
+            "aloe",
+            "lavender",
+            "pilea",
+            "cherry",
+            "pine",
+            "mandarin",
+            "bamboo",
+            "tideweaver",
+            "crucible",
+            "phoenix",
+            "willow",
+            "pitcher",
+            "parasol",
+        )
 
     @Synchronized fun update(
         context: Context,

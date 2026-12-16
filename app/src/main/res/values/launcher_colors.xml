@@ -21,4 +21,18 @@
     <color name="launcher_aloe_ink">#365d40</color>
     <color name="launcher_pilea_background">#d9e6b9</color>
     <color name="launcher_pilea_ink">#4c5c30</color>
+    <color name="launcher_bamboo_background">#EAD28F</color>
+    <color name="launcher_bamboo_ink">#5A4518</color>
+    <color name="launcher_tideweaver_background">#AED7F4</color>
+    <color name="launcher_tideweaver_ink">#1F4E73</color>
+    <color name="launcher_crucible_background">#F6C28E</color>
+    <color name="launcher_crucible_ink">#7D3B14</color>
+    <color name="launcher_phoenix_background">#F6B7A6</color>
+    <color name="launcher_phoenix_ink">#832A1F</color>
+    <color name="launcher_willow_background">#C5CEF5</color>
+    <color name="launcher_willow_ink">#2D3C7A</color>
+    <color name="launcher_pitcher_background">#EBCD98</color>
+    <color name="launcher_pitcher_ink">#6B471C</color>
+    <color name="launcher_parasol_background">#ADE6DF</color>
+    <color name="launcher_parasol_ink">#1D5E58</color>
 </resources>

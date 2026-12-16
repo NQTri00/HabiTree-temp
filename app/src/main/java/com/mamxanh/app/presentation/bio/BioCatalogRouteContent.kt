@@ -22,25 +22,28 @@ import java.util.*
 internal fun previewEncyclopediaRouteContent(
     world: BioWorld,
     ui: BioController,
-): EncyclopediaRouteContent =
-    EncyclopediaRouteContent(
+): EncyclopediaRouteContent {
+    val sortedSpecies = world.species.sortedBy { it.i("price") }
+    return EncyclopediaRouteContent(
         discovered = world.records.count { it.b("discovered") },
-        speciesCount = world.species.size,
+        speciesCount = sortedSpecies.size,
         goals =
             world.data.a("goals").objects().filter { it.s("id") !in listOf("expansion", "section") }.map {
                 CollectionGoalDisplay(it.s("title"), it.i("n"), it.i("target", 1), it.s("reward"))
             },
-        item = { index, modifier -> BioProduct(world, ui, world.species[index], modifier, encyclopedia = true) },
+        item = { index, modifier -> BioProduct(world, ui, sortedSpecies[index], modifier, encyclopedia = true) },
     )
+}
 
 internal fun liveEncyclopediaRouteContent(live: LiveCatalog): EncyclopediaRouteContent {
     val collection = live.state.collection
+    val sortedCatalog = catalog.sortedBy { it.price }
     return EncyclopediaRouteContent(
         discovered = collection?.species?.count { it.discovered } ?: 0,
-        speciesCount = catalog.size,
+        speciesCount = sortedCatalog.size,
         goals = collection?.milestones?.toEncyclopediaGoals().orEmpty(),
         item = { index, modifier ->
-            val item = catalog[index]
+            val item = sortedCatalog[index]
             val entry = live.state.species(item.id)
             BioProductCard(
                 BioProductDisplay(item.id, item.name, item.price, seed = true, tier = item.tier),

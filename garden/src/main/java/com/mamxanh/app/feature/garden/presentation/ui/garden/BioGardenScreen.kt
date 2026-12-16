@@ -198,7 +198,7 @@ fun BioGardenScreen(
                         locked -> stringResource(R.string.copy_them_o_trong_9979ac)
                         else -> stringResource(R.string.copy_gieo_cay_31adde)
                     }
-                Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true)
+                Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true, maxLines = 1)
                 Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
                 if (t != null) {
                     BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })

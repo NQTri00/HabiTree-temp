@@ -333,8 +333,7 @@ class EngagementEngine(
         action: String,
     ): ActionResult {
         if (action == "RECOVER") {
-            rows("SELECT task_id FROM focus_sessions WHERE state='RUNNING' AND task_id<>0", 1).forEach { phase.timer(it.long(0), "PAUSE") }
-            exec("UPDATE focus_sessions SET state='PAUSED',tick=0 WHERE state='RUNNING'")
+            rows("SELECT id FROM focus_sessions WHERE state='RUNNING'", 1).forEach { control(it.string(0), "PAUSE") }
             return ActionResult(true, AppText.text(TextKey.CopyDaKhoiPhucPhienDangTamDungA70ac6))
         }
         val r =
@@ -357,12 +356,17 @@ class EngagementEngine(
             return ActionResult(true, AppText.text(TextKey.CopyTiepTuc87a7ae))
         }
         var seconds = r.long(4)
+        var nextTick = clock.elapsed()
         if (r.string(5) == "RUNNING") {
             if (taskId != 0L) {
                 phase.timer(taskId, "TICK")
                 seconds = num("SELECT seconds FROM sessions WHERE task_id=? AND date=?", taskId, r.string(2))
             } else if (r.string(7) == clock.zone() && r.string(2) == clock.date()) {
-                seconds = (seconds + ((clock.elapsed() - r.long(6)) / 1000).coerceIn(0, 2)).coerceAtMost(r.long(3))
+                val lastTick = r.long(6)
+                val remaining = (r.long(3) - seconds).coerceAtLeast(0L)
+                val freeDelta = if (lastTick > 0L) ((clock.elapsed() - lastTick) / 1000L).coerceIn(0L, remaining) else 0L
+                seconds = (seconds + freeDelta).coerceAtMost(r.long(3))
+                nextTick = if (lastTick > 0L) lastTick + freeDelta * 1000L else clock.elapsed()
             }
             val delta = (seconds - r.long(4)).coerceAtLeast(0)
             if (delta > 0) {
@@ -406,7 +410,7 @@ class EngagementEngine(
             "UPDATE focus_sessions SET seconds=?,state=?,tick=? WHERE id=?",
             seconds,
             state,
-            if (state == "RUNNING")clock.elapsed() else 0,
+            if (state == "RUNNING") nextTick else 0,
             id,
         )
         return ActionResult(

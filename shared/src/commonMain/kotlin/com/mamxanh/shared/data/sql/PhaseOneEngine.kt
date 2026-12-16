@@ -511,6 +511,27 @@ class PhaseOneEngine(
             val date = anchor(c, id)
             val e = effective(c, id, date)
             if (action == "PAUSE") {
+                val runningSession =
+                    rows(
+                        "SELECT id,seconds,required,tick,running,zone,end_at FROM sessions WHERE task_id=? AND date=? AND running=1",
+                        7,
+                        id,
+                        date,
+                    ).firstOrNull()
+                if (runningSession != null && runningSession.long(3) > 0L) {
+                    val remaining = (runningSession.long(2) - runningSession.long(1)).coerceAtLeast(0L)
+                    val delta = ((clock.elapsed() - runningSession.long(3)) / 1000L).coerceIn(0L, remaining)
+                    if (delta > 0L) {
+                        exec("UPDATE sessions SET seconds=MIN(required,seconds+?) WHERE id=?", delta, runningSession.string(0))
+                        exec(
+                            "INSERT INTO timer_intervals VALUES(?,?,?,?)",
+                            runningSession.string(0),
+                            clock.now() - delta * 1000,
+                            clock.now(),
+                            delta,
+                        )
+                    }
+                }
                 exec("UPDATE sessions SET running=0,tick=0 WHERE task_id=?", id)
                 return@transaction ActionResult(true, AppText.text(TextKey.CopyDaTamDungA919ce))
             }
@@ -540,8 +561,11 @@ class PhaseOneEngine(
                     exec("UPDATE sessions SET running=0,tick=0 WHERE id=?", session.string(0))
                     return@transaction ActionResult(false, AppText.text(TextKey.CopyKhungGioDaKetThucHoacMuiGioThayDoi340a23))
                 }
-                val delta = ((clock.elapsed() - session.long(3)) / 1000).coerceIn(0, 2)
-                exec("UPDATE sessions SET seconds=MIN(required,seconds+?),tick=? WHERE id=?", delta, clock.elapsed(), session.string(0))
+                val remaining = (session.long(2) - session.long(1)).coerceAtLeast(0L)
+                val lastTick = session.long(3)
+                val delta = if (lastTick > 0L) ((clock.elapsed() - lastTick) / 1000L).coerceIn(0L, remaining) else 0L
+                val nextTick = if (lastTick > 0L) lastTick + delta * 1000L else clock.elapsed()
+                exec("UPDATE sessions SET seconds=MIN(required,seconds+?),tick=? WHERE id=?", delta, nextTick, session.string(0))
                 if (delta > 0) {
                     exec(
                         "INSERT INTO timer_intervals VALUES(?,?,?,?)",

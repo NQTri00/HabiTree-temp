@@ -896,6 +896,19 @@ private class GenericRigRuntime(
             }
 
             "solar_rays" -> {
+                val pulse =
+                    evalGlowPulse(
+                        simTime = t,
+                        timeScale = scene.timeScale,
+                        mode = node.optString("glowMode", "none"),
+                        durationSec = scene.glow.durationSec,
+                        gapSec = scene.glow.gapSec,
+                        strength = scene.glow.strength,
+                        freq = node.optFloat("freq", 2f),
+                        phase = node.optFloat("phase", 0f),
+                        baseLevel = node.optFloat("baseLevel", 1f),
+                        ampLevel = node.optFloat("ampLevel", 0f),
+                    )
                 drawSolarRaysFx(
                     c = c,
                     scratch = scratch,
@@ -903,7 +916,7 @@ private class GenericRigRuntime(
                     cy = node.optFloat("y") + evalBobOffset(node),
                     maxR = node.optFloat("maxR", 235f),
                     t = t,
-                    alpha = nodeAlpha,
+                    alpha = min(1f, nodeAlpha * pulse),
                     rays = node.optInt("rays", 10),
                 )
             }

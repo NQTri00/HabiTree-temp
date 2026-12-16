@@ -15,7 +15,7 @@ private fun catalogProducts(
     when (tab) {
         "care" -> world.products
         "accessories" -> world.accessories
-        else -> world.species
+        else -> world.species.sortedBy { it.i("price") }
     }
 
 internal fun previewInventoryRouteContent(

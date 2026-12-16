@@ -26,6 +26,8 @@ class FocusRuntimeViewModel(
     val state = snapshot.asStateFlow()
     private var active = false
     private var ticksSincePersist = 0
+    private var anchorElapsedMs = 0L
+    private var anchorRemainingById: Map<String, Int> = emptyMap()
 
     init {
         viewModelScope.launch {
@@ -41,13 +43,19 @@ class FocusRuntimeViewModel(
                 }
                 delay((nextTickAt - now).coerceAtLeast(16L))
                 nextTickAt += 1_000L
-                if (active) advanceOneSecond()
+                if (active) advanceTick()
             }
         }
     }
 
     fun foreground(value: Boolean) {
-        if (active == value) return
+        if (active == value) {
+            if (value) {
+                advanceTick()
+                viewModelScope.launch { persistTick(forceRefresh = true) }
+            }
+            return
+        }
         active = value
         ticksSincePersist = 0
         viewModelScope.launch {
@@ -59,41 +67,58 @@ class FocusRuntimeViewModel(
         }
     }
 
+    private fun publishLoadedSnapshot(loaded: FocusSnapshot) {
+        anchorElapsedMs = SystemClock.elapsedRealtime()
+        anchorRemainingById =
+            loaded.active
+                .filter { it.session.state == ActiveFocusState.Running }
+                .associate { it.session.id to it.remainingSeconds }
+        snapshot.value = loaded
+    }
+
     private suspend fun refresh() {
-        operations.withLock { snapshot.value = withContext(Dispatchers.IO) { repository.load() } }
+        operations.withLock {
+            val loaded = withContext(Dispatchers.IO) { repository.load() }
+            publishLoadedSnapshot(loaded)
+        }
     }
 
     private suspend fun recover() {
         operations.withLock {
-            snapshot.value =
+            val loaded =
                 withContext(Dispatchers.IO) {
                     commands.recover()
                     repository.load()
                 }
+            publishLoadedSnapshot(loaded)
         }
     }
 
     private suspend fun pauseAndRecover() {
         operations.withLock {
-            snapshot.value =
+            val loaded =
                 withContext(Dispatchers.IO) {
                     commands.pauseIfRunning()
                     commands.recover()
                     repository.load()
                 }
+            publishLoadedSnapshot(loaded)
         }
     }
 
-    private fun advanceOneSecond() {
+    private fun advanceTick() {
         val current = snapshot.value ?: return
         val hasRunning = current.active.any { it.session.state == ActiveFocusState.Running }
         if (!hasRunning) return
 
+        val now = SystemClock.elapsedRealtime()
+        val elapsedSec = ((now - anchorElapsedMs) / 1_000L).toInt().coerceAtLeast(0)
         var reachedZero = false
         val updatedActive =
             current.active.map { item ->
                 if (item.session.state == ActiveFocusState.Running) {
-                    val nextRemaining = (item.remainingSeconds - 1).coerceAtLeast(0)
+                    val base = anchorRemainingById[item.session.id] ?: item.remainingSeconds
+                    val nextRemaining = (base - elapsedSec).coerceAtLeast(0)
                     if (nextRemaining == 0) reachedZero = true
                     item.copy(remainingSeconds = nextRemaining)
                 } else {
@@ -122,7 +147,8 @@ class FocusRuntimeViewModel(
                 }
             }
             if (forceRefresh) {
-                snapshot.value = withContext(Dispatchers.IO) { repository.load() }
+                val loaded = withContext(Dispatchers.IO) { repository.load() }
+                publishLoadedSnapshot(loaded)
             }
         }
     }

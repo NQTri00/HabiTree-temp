@@ -990,16 +990,16 @@ internal fun drawSolarRaysFx(
         val spread = 0.075f + 0.03f * (i % 3)
         c.save()
         c.rotate(baseAng * RIG_RAD_TO_DEG)
-        scratch.addPaint.shader =
+        scratch.fxPaint.shader =
             LinearGradient(
                 0f,
                 0f,
                 rLen,
                 0f,
                 intArrayOf(
-                    AndroidColor.argb((0.26f * shimmer * alpha * 255f).toInt().coerceIn(0, 255), 255, 240, 175),
-                    AndroidColor.argb((0.12f * shimmer * alpha * 255f).toInt().coerceIn(0, 255), 255, 178, 52),
-                    AndroidColor.argb(0, 255, 120, 10),
+                    AndroidColor.argb((0.34f * shimmer * alpha * 255f).toInt().coerceIn(0, 255), 255, 210, 92),
+                    AndroidColor.argb((0.18f * shimmer * alpha * 255f).toInt().coerceIn(0, 255), 255, 148, 28),
+                    AndroidColor.argb(0, 255, 110, 10),
                 ),
                 floatArrayOf(0f, 0.45f, 1f),
                 Shader.TileMode.CLAMP,
@@ -1009,8 +1009,8 @@ internal fun drawSolarRaysFx(
         scratch.path.lineTo(rLen, -rLen * spread)
         scratch.path.lineTo(rLen, rLen * spread)
         scratch.path.close()
-        c.drawPath(scratch.path, scratch.addPaint)
-        scratch.addPaint.shader = null
+        c.drawPath(scratch.path, scratch.fxPaint)
+        scratch.fxPaint.shader = null
         c.restore()
     }
     c.restore()

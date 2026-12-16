@@ -125,6 +125,20 @@ fun TaskListScreen(
     BioLink(stringResource(R.string.copy_nhip_thoi_quen_1b8324), "chart", { onAction(TaskListAction.Insights) })
 }
 
+internal fun taskCategoryIcon(
+    category: String,
+    timer: Boolean,
+): String =
+    when {
+        timer -> "clock"
+        category == AppText.canonical(TextKey.CopySucKhoe071df7) -> "health"
+        category == AppText.canonical(TextKey.CopyHocTapA51516) -> "book"
+        category == AppText.canonical(TextKey.CopyNepSong8d1a98) -> "lifestyle"
+        category == AppText.canonical(TextKey.CopyViecNha126ef3) -> "housework"
+        category == AppText.canonical(TextKey.CopyCaNhan983dcc) -> "personal"
+        else -> "book"
+    }
+
 @Composable
 fun TaskListRow(
     task: TaskListItem,
@@ -161,17 +175,7 @@ fun TaskListRow(
                     .background(bp.soft, bioShape(AppRadii.VALUE_12)),
                 contentAlignment = Alignment.Center,
             ) {
-                Bi(
-                    when {
-                        timer -> "clock"
-                        task.category == AppText.canonical(TextKey.CopySucKhoe071df7) -> "health"
-                        task.category == AppText.canonical(TextKey.CopyHocTapA51516) -> "book"
-                        task.category == AppText.canonical(TextKey.CopyNepSong8d1a98) -> "lifestyle"
-                        task.category == AppText.canonical(TextKey.CopyViecNha126ef3) -> "housework"
-                        task.category == AppText.canonical(TextKey.CopyCaNhan983dcc) -> "personal"
-                        else -> "book"
-                    },
-                )
+                Bi(taskCategoryIcon(task.category, timer))
             }
             Column(
                 Modifier.weight(1f).heightIn(min = AppDimensions.Dp48).clickable(onClick = onOpen),
