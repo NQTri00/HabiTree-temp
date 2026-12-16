@@ -7,4 +7,4 @@
 ## Checklist
 
 - [x] **2.1:** Delete stale APK files so AGP packages fresh compact APKs, run single-worker Gradle (`ktlintFormat ktlintCheck verifyArchitecture :core-domain:test :core-data:test :app:testDebugUnitTest :shared:testAndroidHostTest :app:lintDebug :app:assembleDebug :app:assembleFullAccess`), stop Gradle daemon, and verify both APKs (`zipalign -c 4`, `apksigner verify`).
-- [ ] **2.2:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified slim APKs, delete superseded release `android-slim-54mb-d1a4f1b2` (`ID=485089559`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.
+- [x] **2.2:** Commit & push on `y-tuong/quangtri`, publish single newest GitHub release with both verified slim APKs, delete superseded release `android-slim-54mb-d1a4f1b2` (`ID=485089559`) and its tag, confirm `REMAINING_COUNT=1` and `ASSETS=2`.

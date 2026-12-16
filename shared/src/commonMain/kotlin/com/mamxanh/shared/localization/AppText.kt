@@ -32,6 +32,7 @@ object AppText {
             "crucible" to TextKey.SpeciesCrucibleName,
             "phoenix" to TextKey.SpeciesPhoenixName,
             "willow" to TextKey.SpeciesWillowName,
+            "ferrovine" to TextKey.SpeciesFerrovineName,
             "pitcher" to TextKey.SpeciesPitcherName,
             "parasol" to TextKey.SpeciesParasolName,
         )

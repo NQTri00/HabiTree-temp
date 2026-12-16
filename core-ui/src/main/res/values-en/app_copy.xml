@@ -1193,4 +1193,7 @@
     <string name="species_parasol_name" formatted="false">Dewdrop Parasol Cluster</string>
     <string name="species_parasol_desc" formatted="false">Bioluminescent parasol caps beaded with shimmering morning dew</string>
     <string name="palette_parasol_name" formatted="false">Luminescent dew teal</string>
+    <string name="species_ferrovine_name" formatted="false">Biomechanical Ferro-Vine</string>
+    <string name="species_ferrovine_desc" formatted="false">Iridescent biomechanical vines pulsing with cyan energy conduits and orbiting pearls</string>
+    <string name="palette_ferrovine_name" formatted="false">Cyan circuit glow</string>
 </resources>

@@ -5037,3 +5037,21 @@ palette_parasol_name:
   en: Luminescent dew teal
   canonical: false
   source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt
+species_ferrovine_name:
+  order: 1174
+  vi: Dây Leo Cơ Khí
+  en: Biomechanical Ferro-Vine
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+species_ferrovine_desc:
+  order: 1175
+  vi: Dây leo cơ khí óng ánh dẫn truyền mạch năng lượng lam ngọc và hạt châu xoay quanh
+  en: Iridescent biomechanical vines pulsing with cyan energy conduits and orbiting pearls
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/GameModels.kt
+palette_ferrovine_name:
+  order: 1176
+  vi: Sắc mạch lam ngọc
+  en: Cyan circuit glow
+  canonical: false
+  source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt

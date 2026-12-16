@@ -1,6 +1,13 @@
 package com.mamxanh.app.core.components.design.rigs
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Shader
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -170,6 +177,11 @@ private class GenericRigRuntime(
     val emberTrails = ArrayList<EmberTrailItem>()
     val particlePools = HashMap<Int, MutableList<SimpleMoteItem>>()
     val mossSpeckCache = HashMap<Int, List<MossSpeckItem>>()
+    val conduitBuffers = HashMap<String, Pair<Bitmap, Canvas>>()
+    val orbitPath = Path()
+    val conduitPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val xferSrcIn = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    val xferSrcAtop = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
     val crownMotes =
         List(28) { i ->
             CrownMoteItem(
@@ -1137,8 +1149,354 @@ private class GenericRigRuntime(
                     )
                 }
             }
+            "three_zone_bend" -> {
+                val bmp = pack.bitmaps[node.optString("sprite")] ?: return
+                val px0 = node.optFloat("px0")
+                val py0 = node.optFloat("py0")
+                val pw = node.optFloat("pw")
+                val ph = node.optFloat("ph")
+                val rootFrac = node.optFloat("rootFrac", 0.78f)
+                val crownFrac = node.optFloat("crownFrac", 0.22f)
+                val slices = node.optInt("slices", 16).coerceAtLeast(4)
+                val spId = node.optString("spring", "sway")
+                val theta = (springs[spId]?.angle ?: 0f) * node.optFloat("swayMul", 1f)
+                draw3ZoneBentBitmap(c, bmp, px0, py0, pw, ph, rootFrac, crownFrac, theta, slices, nodeAlpha, additive = false)
+                val conduitKey = node.optString("conduitSprite", "")
+                val conduitFx = node.optFloat("fxScale", fxScale)
+                if (conduitKey.isNotEmpty() && conduitFx > 0.01f) {
+                    val mask = pack.bitmaps[conduitKey]
+                    if (mask != null) {
+                        val stIdx = node.optInt("stageIndex", 0)
+                        val waves = node.optInt("conduitWaves", 1)
+                        val humRgb = rgbFromJson(node.optJSONArray("conduitHumRgb"), 90, 232, 255)
+                        val waveRgb = rgbFromJson(node.optJSONArray("conduitWaveRgb"), 215, 252, 255)
+                        val cBuf = buildConduitOverlay(conduitKey, mask, stIdx, waves, conduitFx, humRgb, waveRgb)
+                        val cAlpha = nodeAlpha * node.optFloat("conduitAlpha", 0.88f)
+                        draw3ZoneBentBitmap(c, cBuf, px0, py0, pw, ph, rootFrac, crownFrac, theta, slices, cAlpha, additive = true)
+                    }
+                }
+            }
+            "bend_radial_glow" -> {
+                val px0 = node.optFloat("px0")
+                val py0 = node.optFloat("py0")
+                val pw = node.optFloat("pw")
+                val ph = node.optFloat("ph")
+                val rootFrac = node.optFloat("rootFrac", 0.78f)
+                val crownFrac = node.optFloat("crownFrac", 0.22f)
+                val rootY = py0 + ph * rootFrac
+                val crownY = py0 + ph * crownFrac
+                val spId = node.optString("spring", "sway")
+                val theta = (springs[spId]?.angle ?: 0f) * node.optFloat("swayMul", 1f)
+                val ayW = py0 + ph * node.optFloat("any", 0.2f)
+                val axW = px0 + pw * node.optFloat("anx", 0.5f) + bendPosDx(ayW, rootY, crownY, theta)
+                val stIdx = node.optInt("stageIndex", 0)
+                val pulse = 0.84f + 0.16f * sin(t * 2.4f + stIdx)
+                val rad = max(4f, ph * node.optFloat("ar", 0.15f) * 0.72f * pulse)
+                val aCore = min(0.55f, 0.34f * node.optFloat("fxScale", fxScale) * nodeAlpha)
+                if (aCore > 0.01f) {
+                    val coreRgb = rgbFromJson(node.optJSONArray("coreRgb"), 145, 245, 255)
+                    val midRgb = rgbFromJson(node.optJSONArray("midRgb"), 92, 224, 255)
+                    drawRadialGlowFx(
+                        c,
+                        scratch,
+                        axW,
+                        ayW,
+                        rad,
+                        rad,
+                        aCore,
+                        intArrayOf(coreRgb, midRgb, midRgb),
+                        floatArrayOf(1f, 0.45f, 0f),
+                        floatArrayOf(0f, 0.45f, 1f),
+                        false,
+                    )
+                }
+            }
+            "orbit_ring_sprites" -> {
+                val count = node.optInt("count", 0)
+                val fxM = node.optFloat("fxScale", fxScale) * nodeAlpha
+                if (count <= 0 || fxM <= 0.01f) return
+                val isFront = node.optBoolean("front", true)
+                val px0 = node.optFloat("px0")
+                val py0 = node.optFloat("py0")
+                val pw = node.optFloat("pw")
+                val ph = node.optFloat("ph")
+                val rootY = py0 + ph * node.optFloat("rootFrac", 0.8f)
+                val crownY = py0 + ph * node.optFloat("crownFrac", 0.25f)
+                val spId = node.optString("spring", "sway")
+                val theta = (springs[spId]?.angle ?: 0f) * node.optFloat("swayMul", 1f)
+                val orbitY = py0 + ph * node.optFloat("orbitYFrac", 0.37f)
+                val cx = node.optFloat("moundCx", 450f) + bendPosDx(orbitY, rootY, crownY, theta)
+                val tilt = node.optFloat("baseTilt", -0.24f) + bendPosAng(orbitY, rootY, crownY, theta) * node.optFloat("tiltGain", 0.85f)
+                val cosTilt = cos(tilt)
+                val sinTilt = sin(tilt)
+                val rx = pw * node.optFloat("rxFrac", 0.44f)
+                val ry = pw * node.optFloat("ryFrac", 0.14f)
+                val ringRgb = rgbFromJson(node.optJSONArray("ringRgb"), 125, 236, 255)
+                val ringA = (node.optFloat("ringAlpha", if (isFront) 0.48f else 0.26f) * min(1.2f, fxM)).coerceIn(0f, 1f)
+                orbitPath.reset()
+                var penDown = false
+                val steps = 64
+                for (i in 0..steps) {
+                    val a = (i.toFloat() / steps) * (2f * PI.toFloat())
+                    val inPass = (sin(a) >= 0f) == isFront
+                    if (!inPass) {
+                        penDown = false
+                        continue
+                    }
+                    val lx = cos(a) * rx
+                    val ly = sin(a) * ry
+                    val wx = cx + lx * cosTilt - ly * sinTilt
+                    val wy = orbitY + lx * sinTilt + ly * cosTilt
+                    if (!penDown) {
+                        orbitPath.moveTo(wx, wy)
+                        penDown = true
+                    } else {
+                        orbitPath.lineTo(wx, wy)
+                    }
+                }
+                scratch.strokePaint.color =
+                    AndroidColor.argb(
+                        (ringA * 255f).toInt().coerceIn(0, 255),
+                        AndroidColor.red(ringRgb),
+                        AndroidColor.green(ringRgb),
+                        AndroidColor.blue(ringRgb),
+                    )
+                scratch.strokePaint.strokeWidth = node.optFloat("ringWidth", if (isFront) 3.2f else 2.2f)
+                c.drawPath(orbitPath, scratch.strokePaint)
+
+                val keysArr = node.optJSONArray("spriteKeys") ?: return
+                if (keysArr.length() == 0) return
+                val spin = t * node.optFloat("spinSpeed", 0.42f)
+                val baseSz = node.optFloat("spriteSize", 23f)
+                val spAlpha = nodeAlpha * node.optFloat("spriteAlpha", if (isFront) 0.98f else 0.84f)
+                scratch.bmpPaint.setAlphaUnit(spAlpha)
+                for (k in 0 until count) {
+                    val a = (k.toFloat() / count) * (2f * PI.toFloat()) + spin
+                    val sa = sin(a)
+                    if ((sa >= 0f) != isFront) continue
+                    val lx = cos(a) * rx
+                    val ly = sa * ry
+                    val wx = cx + lx * cosTilt - ly * sinTilt
+                    val wy = orbitY + lx * sinTilt + ly * cosTilt
+                    val sz = baseSz * (0.78f + 0.36f * (sa * 0.5f + 0.5f))
+                    val bmp = pack.bitmaps[keysArr.optString(k % keysArr.length())] ?: continue
+                    drawBitmapPart(
+                        c,
+                        bmp,
+                        0,
+                        0,
+                        bmp.width,
+                        bmp.height,
+                        wx - sz * 0.5f,
+                        wy - sz * 0.5f,
+                        sz,
+                        sz,
+                        scratch.bmpPaint,
+                        scratch.srcRect,
+                        scratch.dstRect,
+                    )
+                }
+            }
         }
     }
+
+    private fun bendPosDx(
+        yWorld: Float,
+        rootY: Float,
+        crownY: Float,
+        theta: Float,
+    ): Float {
+        val flexH = max(1f, rootY - crownY)
+        if (yWorld >= rootY) return 0f
+        if (yWorld >= crownY) {
+            val u = (rootY - yWorld) / flexH
+            return 0.5f * flexH * theta * u * u
+        }
+        val dxC = 0.5f * flexH * theta
+        val dyC = crownY - yWorld
+        return dxC + dyC * sin(theta)
+    }
+
+    private fun bendPosAng(
+        yWorld: Float,
+        rootY: Float,
+        crownY: Float,
+        theta: Float,
+    ): Float {
+        val flexH = max(1f, rootY - crownY)
+        if (yWorld >= rootY) return 0f
+        if (yWorld >= crownY) return theta * ((rootY - yWorld) / flexH)
+        return theta
+    }
+
+    private fun draw3ZoneBentBitmap(
+        c: Canvas,
+        bmp: Bitmap,
+        px0: Float,
+        py0: Float,
+        pw: Float,
+        ph: Float,
+        rootFrac: Float,
+        crownFrac: Float,
+        theta: Float,
+        slices: Int,
+        alpha: Float,
+        additive: Boolean,
+    ) {
+        if (alpha <= 0.005f) return
+        val paint = if (additive) scratch.addBmpPaint else scratch.bmpPaint
+        paint.setAlphaUnit(alpha)
+        val sw = bmp.width
+        val sh = bmp.height
+        val syRoot = sh * rootFrac
+        val syCrown = sh * crownFrac
+        val rootY = py0 + ph * rootFrac
+        val crownY = py0 + ph * crownFrac
+
+        // 1. Static root zone (zero soil sway)
+        val rootSyInt = syRoot.toInt().coerceIn(0, sh - 1)
+        drawBitmapPart(
+            c,
+            bmp,
+            0,
+            rootSyInt,
+            sw,
+            (sh - rootSyInt).coerceAtLeast(1),
+            px0,
+            rootY,
+            pw,
+            ph * (1f - rootFrac),
+            paint,
+            scratch.srcRect,
+            scratch.dstRect,
+        )
+
+        // 2. Flex stem zone (16 parabolic slices)
+        val srcSpan = syRoot - syCrown
+        val dstSpan = rootY - crownY
+        for (i in 0 until slices) {
+            val f0 = i.toFloat() / slices
+            val f1 = (i + 1).toFloat() / slices
+            val s0 = (syCrown + srcSpan * f0).toInt().coerceIn(0, sh - 1)
+            val sH = max(1, (srcSpan * (f1 - f0) + 1.5f).roundToInt()).coerceAtMost(sh - s0)
+            val d0 = crownY + dstSpan * f0
+            val dH = dstSpan * (f1 - f0) + 1.2f
+            val midY = d0 + dH * 0.5f
+            val dx = bendPosDx(midY, rootY, crownY, theta)
+            val ang = bendPosAng(midY, rootY, crownY, theta)
+            c.save()
+            c.translate(px0 + pw * 0.5f + dx, midY)
+            c.rotate(ang * 180f / PI.toFloat())
+            drawBitmapPart(c, bmp, 0, s0, sw, sH, -pw * 0.5f, -dH * 0.5f, pw, dH, paint, scratch.srcRect, scratch.dstRect)
+            c.restore()
+        }
+
+        // 3. Crown zone
+        val dxC = bendPosDx(crownY, rootY, crownY, theta)
+        val angC = bendPosAng(crownY, rootY, crownY, theta)
+        val crownSh = (syCrown + 2f).roundToInt().coerceIn(1, sh)
+        c.save()
+        c.translate(px0 + pw * 0.5f + dxC, crownY)
+        c.rotate(angC * 180f / PI.toFloat())
+        drawBitmapPart(
+            c,
+            bmp,
+            0,
+            0,
+            sw,
+            crownSh,
+            -pw * 0.5f,
+            -ph * crownFrac,
+            pw,
+            ph * crownFrac + 1.5f,
+            paint,
+            scratch.srcRect,
+            scratch.dstRect,
+        )
+        c.restore()
+    }
+
+    private fun buildConduitOverlay(
+        key: String,
+        mask: Bitmap,
+        stIdx: Int,
+        numWaves: Int,
+        fxMult: Float,
+        humRgb: Int,
+        waveRgb: Int,
+    ): Bitmap {
+        val pair =
+            conduitBuffers.getOrPut(key) {
+                val b = Bitmap.createBitmap(mask.width, mask.height, Bitmap.Config.ARGB_8888)
+                b to Canvas(b)
+            }
+        val buf = pair.first
+        val bctx = pair.second
+        val w = buf.width.toFloat()
+        val h = buf.height.toFloat()
+        bctx.drawColor(0, PorterDuff.Mode.CLEAR)
+
+        conduitPaint.xfermode = null
+        conduitPaint.shader = null
+        conduitPaint.alpha = 255
+        bctx.drawBitmap(mask, 0f, 0f, conduitPaint)
+
+        conduitPaint.xfermode = xferSrcIn
+        val hum = (0.24f + 0.14f * sin(simTime * 2.2f + stIdx * 0.6f)) * fxMult
+        conduitPaint.color =
+            AndroidColor.argb(
+                (hum.coerceIn(0f, 1f) * 255f).toInt(),
+                AndroidColor.red(humRgb),
+                AndroidColor.green(humRgb),
+                AndroidColor.blue(humRgb),
+            )
+        bctx.drawRect(0f, 0f, w, h, conduitPaint)
+
+        conduitPaint.xfermode = xferSrcAtop
+        val waveAlpha = (min(1f, 0.92f * fxMult) * 255f).toInt().coerceIn(0, 255)
+        val wr = AndroidColor.red(waveRgb)
+        val wg = AndroidColor.green(waveRgb)
+        val wb = AndroidColor.blue(waveRgb)
+        val hr = AndroidColor.red(humRgb)
+        val hg = AndroidColor.green(humRgb)
+        val hb = AndroidColor.blue(humRgb)
+        for (k in 0 until numWaves) {
+            val raw = (simTime * 0.42f + k * 0.5f) % 1.32f
+            val p = 1.15f - if (raw < 0f) raw + 1.32f else raw
+            val yPos = p * h
+            val bandH = h * 0.18f
+            conduitPaint.shader =
+                LinearGradient(
+                    0f,
+                    yPos - bandH,
+                    0f,
+                    yPos + bandH,
+                    intArrayOf(
+                        AndroidColor.argb(0, hr, hg, hb),
+                        AndroidColor.argb(waveAlpha, wr, wg, wb),
+                        AndroidColor.argb(0, hr, hg, hb),
+                    ),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+            bctx.drawRect(0f, yPos - bandH, w, yPos + bandH, conduitPaint)
+        }
+        conduitPaint.shader = null
+        conduitPaint.xfermode = null
+        return buf
+    }
+
+    private fun rgbFromJson(
+        arr: JSONArray?,
+        r: Int,
+        g: Int,
+        b: Int,
+    ): Int =
+        if (arr != null && arr.length() >= 3) {
+            AndroidColor.rgb(arr.optInt(0, r), arr.optInt(1, g), arr.optInt(2, b))
+        } else {
+            AndroidColor.rgb(r, g, b)
+        }
 
     private fun renderChildArray(
         c: Canvas,
@@ -1725,6 +2083,38 @@ private class GenericRigRuntime(
                         val rgbs = if (p.flag) intArrayOf(0xF2F8FF, 0xB2CEFF, 0xB2CEFF) else intArrayOf(0xFFFCE0, 0xF8E098, 0xF8E098)
                         val alphas = if (p.flag) floatArrayOf(1f, 0.52f, 0f) else floatArrayOf(1f, 0.48f, 0f)
                         drawRadialGlowFx(c, scratch, p.x, p.y, rad, rad, a, rgbs, alphas, floatArrayOf(0f, 0.45f, 1f), false)
+                    }
+                }
+                "rising_dual_motes" -> {
+                    if (fxMix <= 0.05f) return@forEachIndexed
+                    val total = cfg.optInt("count", 34)
+                    val activeCount = floor(total * min(1f, fxMix)).toInt()
+                    val moundCx = cfg.optFloat("moundCx", 450f)
+                    val moundBottomY = cfg.optFloat("moundBottomY", 835f)
+                    val accentEvery = cfg.optInt("accentEvery", 5).coerceAtLeast(1)
+                    val pCore = rgbFromJson(cfg.optJSONArray("primaryRgb"), 190, 252, 255)
+                    val pOut = rgbFromJson(cfg.optJSONArray("primaryOuterRgb"), 95, 228, 255)
+                    val aCore = rgbFromJson(cfg.optJSONArray("accentRgb"), 255, 244, 185)
+                    val aOut = rgbFromJson(cfg.optJSONArray("accentOuterRgb"), 250, 210, 120)
+                    val spread = 120f + fxMix * 185f
+                    for (i in 0 until activeCount) {
+                        val seed = i * 1.73f + 0.41f
+                        val xOff = (sin(i * 12.9898f) * 43758.5453f) % 1f
+                        val speed = 0.14f + (i % 7) * 0.032f
+                        val size = 2.0f + (i % 4) * 1.15f
+                        val phase = (i.toFloat() / total) * (2f * PI.toFloat())
+                        val rawLife = (t * speed + phase) % 1f
+                        val life = if (rawLife < 0f) rawLife + 1f else rawLife
+                        val fade = sin(life * PI.toFloat())
+                        val mx = moundCx + (xOff - 0.5f) * 2f * spread + sin(t * 1.4f + seed) * 18f
+                        val my = moundBottomY - 125f - life * (190f + fxMix * 490f)
+                        val r = size * (0.7f + 0.45f * fade)
+                        val a = fade * 0.72f * fxMix
+                        if (a <= 0.015f) continue
+                        val isAccent = i % accentEvery == 0
+                        val rgbs = if (isAccent) intArrayOf(aCore, aOut, aOut) else intArrayOf(pCore, pOut, pOut)
+                        val alphas = if (isAccent) floatArrayOf(1f, 0.35f, 0f) else floatArrayOf(1f, 0.38f, 0f)
+                        drawRadialGlowFx(c, scratch, mx, my, r * 3f, r * 3f, a, rgbs, alphas, floatArrayOf(0f, 0.5f, 1f), false)
                     }
                 }
             }

@@ -444,6 +444,27 @@ private val productionLifecycleProfiles =
                 ),
         ),
         SpeciesLifecycleProfile(
+            "ferrovine",
+            "Rare",
+            900,
+            9,
+            44,
+            44,
+            180,
+            renderType = PlantRenderType.MODULAR_SPRITE_RIG,
+            rigAssetDir = "ferrovine",
+            theme =
+                SpeciesThemeSpec(
+                    TextKey.PaletteFerrovineName,
+                    194f,
+                    0xFFA8E4F0,
+                    0xFFD6F3F9,
+                    0xFFE3F1F5,
+                    0xFF18586B,
+                    0xFF4C6E78,
+                ),
+        ),
+        SpeciesLifecycleProfile(
             "pitcher",
             "Common",
             200,

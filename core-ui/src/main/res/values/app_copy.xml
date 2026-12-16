@@ -1187,4 +1187,7 @@
     <string name="species_parasol_name" formatted="false">Cụm Nấm Tán Sương</string>
     <string name="species_parasol_desc" formatted="false">Cụm nấm phát quang đọng giọt sương mai tỏa sáng dịu trên đá rêu</string>
     <string name="palette_parasol_name" formatted="false">Sắc sương phát quang</string>
+    <string name="species_ferrovine_name" formatted="false">Dây Leo Cơ Khí</string>
+    <string name="species_ferrovine_desc" formatted="false">Dây leo cơ khí óng ánh dẫn truyền mạch năng lượng lam ngọc và hạt châu xoay quanh</string>
+    <string name="palette_ferrovine_name" formatted="false">Sắc mạch lam ngọc</string>
 </resources>

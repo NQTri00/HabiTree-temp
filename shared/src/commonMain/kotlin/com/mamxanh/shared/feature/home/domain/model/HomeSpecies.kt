@@ -27,6 +27,7 @@ val homeSpeciesCatalog get() =
         HomeSpecies("crucible", AppText.text(TextKey.SpeciesCrucibleName), "🔥"),
         HomeSpecies("phoenix", AppText.text(TextKey.SpeciesPhoenixName), "🌺"),
         HomeSpecies("willow", AppText.text(TextKey.SpeciesWillowName), "✨"),
+        HomeSpecies("ferrovine", AppText.text(TextKey.SpeciesFerrovineName), "⚡"),
         HomeSpecies("pitcher", AppText.text(TextKey.SpeciesPitcherName), "🪴"),
         HomeSpecies("parasol", AppText.text(TextKey.SpeciesParasolName), "🍄"),
     )

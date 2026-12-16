@@ -27,6 +27,7 @@ internal object HabiTreeLauncherIcon {
             "crucible",
             "phoenix",
             "willow",
+            "ferrovine",
             "pitcher",
             "parasol",
         )

@@ -809,6 +809,15 @@
       "deep": "#2D3C7A",
       "muted": "#565E7E"
     },
+    "ferrovine": {
+      "name": "Cyan Circuit Glow",
+      "hue": 194,
+      "accent": "#A8E4F0",
+      "soft": "#D6F3F9",
+      "bg": "#E3F1F5",
+      "deep": "#18586B",
+      "muted": "#4C6E78"
+    },
     "pitcher": {
       "name": "Amber Bog",
       "hue": 36,

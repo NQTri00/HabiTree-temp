@@ -31,6 +31,8 @@
     <color name="launcher_phoenix_ink">#832A1F</color>
     <color name="launcher_willow_background">#C5CEF5</color>
     <color name="launcher_willow_ink">#2D3C7A</color>
+    <color name="launcher_ferrovine_background">#A8E4F0</color>
+    <color name="launcher_ferrovine_ink">#18586B</color>
     <color name="launcher_pitcher_background">#EBCD98</color>
     <color name="launcher_pitcher_ink">#6B471C</color>
     <color name="launcher_parasol_background">#ADE6DF</color>

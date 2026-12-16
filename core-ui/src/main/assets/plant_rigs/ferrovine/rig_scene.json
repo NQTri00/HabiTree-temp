@@ -1,0 +1,987 @@
+{
+  "canvasSize": 900.0,
+  "timeScale": 0.5,
+  "maxStepDt": 0.045,
+  "stageCrossfade": "linear",
+  "wind": {
+    "baseFreq": 1.15,
+    "baseAmp": 0.0187,
+    "harmFreq": 2.15,
+    "harmPhase": 0.8,
+    "harmAmp": 0.007700000000000001,
+    "gustFreq": 0.42,
+    "gustAmp": 0.0,
+    "gustPower": 2.0,
+    "bias": 0.0
+  },
+  "springs": [
+    {
+      "id": "sway",
+      "k": 16.0,
+      "d": 3.8,
+      "clampMin": -0.22,
+      "clampMax": 0.22,
+      "windMul": 1.0,
+      "useStageSway": false
+    }
+  ],
+  "particleSystems": [
+    {
+      "kind": "rising_dual_motes",
+      "count": 34,
+      "moundCx": 450.0,
+      "moundBottomY": 835.0,
+      "primaryRgb": [
+        190,
+        252,
+        255
+      ],
+      "primaryOuterRgb": [
+        95,
+        228,
+        255
+      ],
+      "accentRgb": [
+        255,
+        244,
+        185
+      ],
+      "accentOuterRgb": [
+        250,
+        210,
+        120
+      ],
+      "accentEvery": 5
+    }
+  ],
+  "stages": [
+    {
+      "id": 1,
+      "baseKey": "stage_1",
+      "swayAmp": 0.85,
+      "flutterAmp": 0.04,
+      "fxScale": 0.22,
+      "plantH": 252.44,
+      "nodes": [
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.85,
+          "px0": 217.91,
+          "py0": 585.21,
+          "pw": 464.74,
+          "ph": 252.44,
+          "rootFrac": 0.56,
+          "crownFrac": 0.16,
+          "anx": 0.45,
+          "any": 0.34,
+          "ar": 0.16,
+          "stageIndex": 0,
+          "fxScale": 0.22,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.85,
+          "px0": 217.91,
+          "py0": 585.21,
+          "pw": 464.74,
+          "ph": 252.44,
+          "rootFrac": 0.56,
+          "crownFrac": 0.16,
+          "anx": 0.61,
+          "any": 0.16,
+          "ar": 0.18,
+          "stageIndex": 0,
+          "fxScale": 0.22,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_1",
+          "spring": "sway",
+          "swayMul": 0.85,
+          "px0": 217.91,
+          "py0": 585.21,
+          "pw": 464.74,
+          "ph": 252.44,
+          "rootFrac": 0.56,
+          "crownFrac": 0.16,
+          "slices": 16,
+          "fxScale": 0.22,
+          "stageIndex": 0,
+          "conduitSprite": "conduit_1",
+          "conduitWaves": 1,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "baseKey": "stage_2",
+      "swayAmp": 0.9,
+      "flutterAmp": 0.04,
+      "fxScale": 0.28,
+      "plantH": 342.75,
+      "nodes": [
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.9,
+          "px0": 217.91,
+          "py0": 494.89,
+          "pw": 464.74,
+          "ph": 342.75,
+          "rootFrac": 0.65,
+          "crownFrac": 0.16,
+          "anx": 0.39,
+          "any": 0.32,
+          "ar": 0.14,
+          "stageIndex": 1,
+          "fxScale": 0.28,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.9,
+          "px0": 217.91,
+          "py0": 494.89,
+          "pw": 464.74,
+          "ph": 342.75,
+          "rootFrac": 0.65,
+          "crownFrac": 0.16,
+          "anx": 0.63,
+          "any": 0.14,
+          "ar": 0.16,
+          "stageIndex": 1,
+          "fxScale": 0.28,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_2",
+          "spring": "sway",
+          "swayMul": 0.9,
+          "px0": 217.91,
+          "py0": 494.89,
+          "pw": 464.74,
+          "ph": 342.75,
+          "rootFrac": 0.65,
+          "crownFrac": 0.16,
+          "slices": 16,
+          "fxScale": 0.28,
+          "stageIndex": 1,
+          "conduitSprite": "conduit_2",
+          "conduitWaves": 1,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "baseKey": "stage_3",
+      "swayAmp": 0.96,
+      "flutterAmp": 0.04,
+      "fxScale": 0.34,
+      "plantH": 443.84,
+      "nodes": [
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.96,
+          "px0": 245.47,
+          "py0": 393.69,
+          "pw": 409.55,
+          "ph": 443.84,
+          "rootFrac": 0.72,
+          "crownFrac": 0.18,
+          "anx": 0.52,
+          "any": 0.1,
+          "ar": 0.13,
+          "stageIndex": 2,
+          "fxScale": 0.34,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_3",
+          "spring": "sway",
+          "swayMul": 0.96,
+          "px0": 245.47,
+          "py0": 393.69,
+          "pw": 409.55,
+          "ph": 443.84,
+          "rootFrac": 0.72,
+          "crownFrac": 0.18,
+          "slices": 16,
+          "fxScale": 0.34,
+          "stageIndex": 2,
+          "conduitSprite": "conduit_3",
+          "conduitWaves": 1,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "baseKey": "stage_4",
+      "swayAmp": 0.98,
+      "flutterAmp": 0.04,
+      "fxScale": 0.28,
+      "plantH": 479.98,
+      "nodes": [
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_4",
+          "spring": "sway",
+          "swayMul": 0.98,
+          "px0": 231.82,
+          "py0": 357.75,
+          "pw": 436.89,
+          "ph": 479.98,
+          "rootFrac": 0.76,
+          "crownFrac": 0.22,
+          "slices": 16,
+          "fxScale": 0.28,
+          "stageIndex": 3
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "baseKey": "stage_5",
+      "swayAmp": 0.94,
+      "flutterAmp": 0.04,
+      "fxScale": 0.38,
+      "plantH": 515.63,
+      "nodes": [
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_5",
+          "spring": "sway",
+          "swayMul": 0.94,
+          "px0": 222.63,
+          "py0": 322.31,
+          "pw": 455.28,
+          "ph": 515.63,
+          "rootFrac": 0.77,
+          "crownFrac": 0.23,
+          "slices": 16,
+          "fxScale": 0.38,
+          "stageIndex": 4
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "baseKey": "stage_6",
+      "swayAmp": 0.9,
+      "flutterAmp": 0.04,
+      "fxScale": 0.52,
+      "plantH": 548.97,
+      "nodes": [
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.9,
+          "px0": 214.52,
+          "py0": 289.16,
+          "pw": 471.61,
+          "ph": 548.97,
+          "rootFrac": 0.77,
+          "crownFrac": 0.23,
+          "anx": 0.51,
+          "any": 0.56,
+          "ar": 0.11,
+          "stageIndex": 5,
+          "fxScale": 0.52,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_6",
+          "spring": "sway",
+          "swayMul": 0.9,
+          "px0": 214.52,
+          "py0": 289.16,
+          "pw": 471.61,
+          "ph": 548.97,
+          "rootFrac": 0.77,
+          "crownFrac": 0.23,
+          "slices": 16,
+          "fxScale": 0.52,
+          "stageIndex": 5,
+          "conduitSprite": "conduit_6",
+          "conduitWaves": 1,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "baseKey": "stage_7",
+      "swayAmp": 0.84,
+      "flutterAmp": 0.04,
+      "fxScale": 0.68,
+      "plantH": 631.41,
+      "nodes": [
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.84,
+          "px0": 226.85,
+          "py0": 206.44,
+          "pw": 447.01,
+          "ph": 631.41,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.54,
+          "any": 0.1,
+          "ar": 0.13,
+          "stageIndex": 6,
+          "fxScale": 0.68,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.84,
+          "px0": 226.85,
+          "py0": 206.44,
+          "pw": 447.01,
+          "ph": 631.41,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.31,
+          "any": 0.27,
+          "ar": 0.11,
+          "stageIndex": 6,
+          "fxScale": 0.68,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.84,
+          "px0": 226.85,
+          "py0": 206.44,
+          "pw": 447.01,
+          "ph": 631.41,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.66,
+          "any": 0.23,
+          "ar": 0.11,
+          "stageIndex": 6,
+          "fxScale": 0.68,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.84,
+          "px0": 226.85,
+          "py0": 206.44,
+          "pw": 447.01,
+          "ph": 631.41,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.76,
+          "any": 0.44,
+          "ar": 0.1,
+          "stageIndex": 6,
+          "fxScale": 0.68,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_7",
+          "spring": "sway",
+          "swayMul": 0.84,
+          "px0": 226.85,
+          "py0": 206.44,
+          "pw": 447.01,
+          "ph": 631.41,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "slices": 16,
+          "fxScale": 0.68,
+          "stageIndex": 6,
+          "conduitSprite": "conduit_7",
+          "conduitWaves": 2,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "baseKey": "stage_8",
+      "swayAmp": 0.82,
+      "flutterAmp": 0.04,
+      "fxScale": 0.82,
+      "plantH": 666.63,
+      "nodes": [
+        {
+          "type": "orbit_ring_sprites",
+          "front": false,
+          "spring": "sway",
+          "swayMul": 0.82,
+          "moundCx": 450.0,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "orbitYFrac": 0.37,
+          "baseTilt": -0.24,
+          "tiltGain": 0.85,
+          "rxFrac": 0.44,
+          "ryFrac": 0.14,
+          "spinSpeed": 0.42,
+          "count": 6,
+          "spriteKeys": [
+            "pearl_0",
+            "pearl_1",
+            "pearl_2",
+            "pearl_3"
+          ],
+          "spriteSize": 23.0,
+          "ringRgb": [
+            125,
+            236,
+            255
+          ],
+          "ringAlpha": 0.26,
+          "ringWidth": 2.2,
+          "spriteAlpha": 0.84,
+          "fxScale": 0.82
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.82,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.54,
+          "any": 0.1,
+          "ar": 0.16,
+          "stageIndex": 7,
+          "fxScale": 0.82,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.82,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.31,
+          "any": 0.27,
+          "ar": 0.14,
+          "stageIndex": 7,
+          "fxScale": 0.82,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.82,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.66,
+          "any": 0.23,
+          "ar": 0.14,
+          "stageIndex": 7,
+          "fxScale": 0.82,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.82,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "anx": 0.76,
+          "any": 0.44,
+          "ar": 0.12,
+          "stageIndex": 7,
+          "fxScale": 0.82,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_8",
+          "spring": "sway",
+          "swayMul": 0.82,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "slices": 16,
+          "fxScale": 0.82,
+          "stageIndex": 7,
+          "conduitSprite": "conduit_8",
+          "conduitWaves": 2,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        },
+        {
+          "type": "orbit_ring_sprites",
+          "front": true,
+          "spring": "sway",
+          "swayMul": 0.82,
+          "moundCx": 450.0,
+          "px0": 222.72,
+          "py0": 171.37,
+          "pw": 455.28,
+          "ph": 666.63,
+          "rootFrac": 0.81,
+          "crownFrac": 0.25,
+          "orbitYFrac": 0.37,
+          "baseTilt": -0.24,
+          "tiltGain": 0.85,
+          "rxFrac": 0.44,
+          "ryFrac": 0.14,
+          "spinSpeed": 0.42,
+          "count": 6,
+          "spriteKeys": [
+            "pearl_0",
+            "pearl_1",
+            "pearl_2",
+            "pearl_3"
+          ],
+          "spriteSize": 23.0,
+          "ringRgb": [
+            125,
+            236,
+            255
+          ],
+          "ringAlpha": 0.48,
+          "ringWidth": 3.2,
+          "spriteAlpha": 0.98,
+          "fxScale": 0.82
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "baseKey": "stage_9",
+      "swayAmp": 0.78,
+      "flutterAmp": 0.04,
+      "fxScale": 1.0,
+      "plantH": 706.44,
+      "nodes": [
+        {
+          "type": "orbit_ring_sprites",
+          "front": false,
+          "spring": "sway",
+          "swayMul": 0.78,
+          "moundCx": 450.0,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "orbitYFrac": 0.37,
+          "baseTilt": -0.24,
+          "tiltGain": 0.85,
+          "rxFrac": 0.44,
+          "ryFrac": 0.14,
+          "spinSpeed": 0.42,
+          "count": 11,
+          "spriteKeys": [
+            "pearl_0",
+            "pearl_1",
+            "pearl_2",
+            "pearl_3"
+          ],
+          "spriteSize": 23.0,
+          "ringRgb": [
+            125,
+            236,
+            255
+          ],
+          "ringAlpha": 0.26,
+          "ringWidth": 2.2,
+          "spriteAlpha": 0.84,
+          "fxScale": 1.0
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.78,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "anx": 0.54,
+          "any": 0.09,
+          "ar": 0.21,
+          "stageIndex": 8,
+          "fxScale": 1.0,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.78,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "anx": 0.31,
+          "any": 0.26,
+          "ar": 0.18,
+          "stageIndex": 8,
+          "fxScale": 1.0,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.78,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "anx": 0.66,
+          "any": 0.22,
+          "ar": 0.18,
+          "stageIndex": 8,
+          "fxScale": 1.0,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "bend_radial_glow",
+          "spring": "sway",
+          "swayMul": 0.78,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "anx": 0.76,
+          "any": 0.43,
+          "ar": 0.15,
+          "stageIndex": 8,
+          "fxScale": 1.0,
+          "coreRgb": [
+            145,
+            245,
+            255
+          ],
+          "midRgb": [
+            92,
+            224,
+            255
+          ]
+        },
+        {
+          "type": "three_zone_bend",
+          "sprite": "stage_9",
+          "spring": "sway",
+          "swayMul": 0.78,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "slices": 16,
+          "fxScale": 1.0,
+          "stageIndex": 8,
+          "conduitSprite": "conduit_9",
+          "conduitWaves": 2,
+          "conduitAlpha": 0.88,
+          "conduitHumRgb": [
+            90,
+            232,
+            255
+          ],
+          "conduitWaveRgb": [
+            215,
+            252,
+            255
+          ]
+        },
+        {
+          "type": "orbit_ring_sprites",
+          "front": true,
+          "spring": "sway",
+          "swayMul": 0.78,
+          "moundCx": 450.0,
+          "px0": 213.56,
+          "py0": 131.74,
+          "pw": 473.64,
+          "ph": 706.44,
+          "rootFrac": 0.82,
+          "crownFrac": 0.25,
+          "orbitYFrac": 0.37,
+          "baseTilt": -0.24,
+          "tiltGain": 0.85,
+          "rxFrac": 0.44,
+          "ryFrac": 0.14,
+          "spinSpeed": 0.42,
+          "count": 11,
+          "spriteKeys": [
+            "pearl_0",
+            "pearl_1",
+            "pearl_2",
+            "pearl_3"
+          ],
+          "spriteSize": 23.0,
+          "ringRgb": [
+            125,
+            236,
+            255
+          ],
+          "ringAlpha": 0.48,
+          "ringWidth": 3.2,
+          "spriteAlpha": 0.98,
+          "fxScale": 1.0
+        }
+      ]
+    }
+  ]
+}

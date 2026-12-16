@@ -158,6 +158,13 @@ private val productionCatalog get() =
             900,
         ),
         Species(
+            "ferrovine",
+            AppText.text(TextKey.SpeciesFerrovineName),
+            "⚡",
+            AppText.text(TextKey.SpeciesFerrovineDesc),
+            900,
+        ),
+        Species(
             "pitcher",
             AppText.text(TextKey.SpeciesPitcherName),
             "🪴",

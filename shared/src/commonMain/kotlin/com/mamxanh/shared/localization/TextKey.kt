@@ -1169,5 +1169,8 @@ enum class TextKey {
     PalettePitcherName,
     SpeciesParasolName,
     SpeciesParasolDesc,
-    PaletteParasolName
+    PaletteParasolName,
+    SpeciesFerrovineName,
+    SpeciesFerrovineDesc,
+    PaletteFerrovineName
 }
