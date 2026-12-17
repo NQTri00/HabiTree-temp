@@ -5,6 +5,8 @@ import com.mamxanh.shared.localization.TextKey
 import com.mamxanh.shared.model.*
 import com.mamxanh.shared.time.*
 
+private const val CLOCK_DRIFT_TOLERANCE_MS = 2 * 60_000L
+
 /** Shared, serialized SQLite authority for tree time, resources and dispositions. */
 class TreeLifecycleEngine(
     private val db: GameSqlConnection,
@@ -52,12 +54,57 @@ class TreeLifecycleEngine(
         val sim: TreeSimulation,
     )
 
-    fun canMutateNow(): Boolean {
-        val high = meta("tree_clock_high", "0").toLong()
-        if (clock.now() < high)return false
-        put("tree_clock_high", clock.now())
-        return true
+    private data class ClockSample(
+        val trustedNow: Long,
+        val tampered: Boolean,
+    )
+
+    private fun sampleClock(): ClockSample {
+        val wallNow = clock.now()
+        val elapsedNow = clock.elapsed()
+        val high = meta("tree_clock_high", "0").toLongOrNull() ?: 0L
+        val anchorWall = meta("tree_anchor_wall", "0").toLongOrNull() ?: 0L
+        val anchorElapsed = meta("tree_anchor_elapsed", "-1").toLongOrNull() ?: -1L
+
+        if (anchorWall <= 0L || anchorElapsed < 0L) {
+            if (high > 0L && wallNow < high) {
+                return ClockSample(trustedNow = high, tampered = true)
+            }
+            put("tree_anchor_wall", wallNow)
+            put("tree_anchor_elapsed", elapsedNow)
+            if (wallNow > high) put("tree_clock_high", wallNow)
+            return ClockSample(trustedNow = wallNow, tampered = false)
+        }
+
+        if (elapsedNow >= anchorElapsed) {
+            val realDelta = elapsedNow - anchorElapsed
+            val expectedWall = anchorWall + realDelta
+            val drift = wallNow - expectedWall
+            return when {
+                drift > CLOCK_DRIFT_TOLERANCE_MS || drift < -CLOCK_DRIFT_TOLERANCE_MS || wallNow < high ->
+                    ClockSample(trustedNow = maxOf(expectedWall, high), tampered = true)
+                else -> {
+                    val trusted = maxOf(wallNow, high)
+                    put("tree_anchor_wall", trusted)
+                    put("tree_anchor_elapsed", elapsedNow)
+                    if (trusted > high) put("tree_clock_high", trusted)
+                    ClockSample(trustedNow = trusted, tampered = false)
+                }
+            }
+        }
+
+        // Device rebooted (elapsedRealtime reset below previous anchor).
+        val floor = maxOf(anchorWall, high)
+        if (wallNow < floor) {
+            return ClockSample(trustedNow = floor, tampered = true)
+        }
+        put("tree_anchor_wall", wallNow)
+        put("tree_anchor_elapsed", elapsedNow)
+        if (wallNow > high) put("tree_clock_high", wallNow)
+        return ClockSample(trustedNow = wallNow, tampered = false)
     }
+
+    fun canMutateNow(): Boolean = !sampleClock().tampered
 
     private fun save(
         id: Long,
@@ -90,22 +137,23 @@ class TreeLifecycleEngine(
     private fun load(row: GameSqlRow): Record {
         val id = row.long(0)
         val profile = lifecycleProfile(row.string(1))
+        val now = sampleClock().trustedNow
         val input =
             if (row.int(5) == 0) {
                 val progress = row.int(3).coerceIn(0, 120)
-                val birth = if (validDate(row.string(4)))clock.localMinute(row.string(4), 0).coerceAtMost(clock.now()) else clock.now()
+                val birth = if (validDate(row.string(4)))clock.localMinute(row.string(4), 0).coerceAtMost(now) else now
                 TreeSimulation(
                     birth,
                     clock.zone(),
-                    clock.now(),
+                    now,
                     profile.finalUnits * progress / 120,
                     profile.requiredGrowthDays * progress / 120,
-                    treeDateAt(clock.now(), clock.zone()),
+                    treeDateAt(now, clock.zone()),
                     0,
-                    clock.now() + 8 * HOUR_MS,
-                    clock.now(),
+                    now + 8 * HOUR_MS,
+                    now,
                     state = if (progress == 120)TreeGrowthState.MATURE else TreeGrowthState.GROWING,
-                    maturedAt = if (progress == 120)clock.now() else 0,
+                    maturedAt = if (progress == 120)now else 0,
                 )
             } else {
                 TreeSimulation(
@@ -127,7 +175,7 @@ class TreeLifecycleEngine(
                     row.long(21),
                 )
             }
-        val result = simulateTree(input, profile, clock.now())
+        val result = simulateTree(input, profile, now)
         if (row.int(5) == 0 || result.value != input) {
             save(id, result.value, profile)
             result.days.forEach {
@@ -143,9 +191,6 @@ class TreeLifecycleEngine(
                 event(id, "WITHERED", 0, 0)
             }
         }
-        val storedHigh = meta("tree_clock_high", "0").toLong()
-        val high = maxOf(storedHigh, result.value.at)
-        if (high > storedHigh) put("tree_clock_high", high)
         return Record(id, row.string(1), row.string(2), row.string(4), row.string(23), row.int(22) == 1, result.value)
     }
 
@@ -153,7 +198,10 @@ class TreeLifecycleEngine(
 
     private fun get(id: Long) = rows("$columns WHERE id=? AND disposition=''", 24, id).firstOrNull()?.let(::load)
 
-    private fun safe(record: Record) = clock.now() >= record.sim.at && canMutateNow()
+    private fun safe(record: Record): Boolean {
+        val sample = sampleClock()
+        return !sample.tampered && sample.trustedNow >= record.sim.at
+    }
 
     private fun presentation(r: Record): Tree {
         val status = treeStatus(r.sim, lifecycleProfile(r.species), r.free)
@@ -177,9 +225,10 @@ class TreeLifecycleEngine(
         val free = species == meta("starter_species", "snake") && meta("free_seed_available", "0") == "1"
         if (free)put("free_seed_available", 0)
         exec("UPDATE trees SET free_starter=? WHERE id=?", if (free)1 else 0, id)
+        val now = sampleClock().trustedNow
         save(
             id,
-            TreeSimulation(clock.now(), clock.zone(), clock.now(), day = treeDateAt(clock.now(), clock.zone())),
+            TreeSimulation(now, clock.zone(), now, day = treeDateAt(now, clock.zone())),
             lifecycleProfile(species),
         )
     }
@@ -205,13 +254,14 @@ class TreeLifecycleEngine(
         type: String,
         resource: Int,
         growth: Int,
-    ) = exec("INSERT INTO care_events(tree_id,type,at,resource,growth) VALUES(?,?,?,?,?)", id, type, clock.now(), resource, growth)
+    ) = exec("INSERT INTO care_events(tree_id,type,at,resource,growth) VALUES(?,?,?,?,?)", id, type, sampleClock().trustedNow, resource, growth)
 
     private fun waterRecord(r: Record) {
+        val now = sampleClock().trustedNow
         val updated =
             r.sim.copy(
-                wateredUntil = clock.now() + equippedCan().hours * HOUR_MS,
-                lastWateredAt = clock.now(),
+                wateredUntil = now + equippedCan().hours * HOUR_MS,
+                lastWateredAt = now,
                 neglectMillis = (r.sim.neglectMillis - 3 * DAY_MS).coerceAtLeast(0),
             )
         save(r.id, updated, lifecycleProfile(r.species))
@@ -221,9 +271,10 @@ class TreeLifecycleEngine(
     fun water(id: Long): TreeWateringResult =
         db.transaction {
             val r = get(id) ?: return@transaction TreeWateringResult.TREE_NOT_FOUND
-            if (!safe(r))return@transaction TreeWateringResult.CLOCK_CHANGED
+            val sample = sampleClock()
+            if (sample.tampered || sample.trustedNow < r.sim.at)return@transaction TreeWateringResult.CLOCK_CHANGED
             if (r.sim.state == TreeGrowthState.DEAD)return@transaction TreeWateringResult.DEAD
-            if (r.sim.wateredUntil > clock.now())return@transaction TreeWateringResult.ALREADY_WATERED
+            if (r.sim.wateredUntil > sample.trustedNow)return@transaction TreeWateringResult.ALREADY_WATERED
             waterRecord(r)
             TreeWateringResult.WATERED
         }
@@ -237,11 +288,13 @@ class TreeLifecycleEngine(
     fun waterAll(key: String): Pair<ActionResult, WaterAllSummary> =
         db.transaction {
             val values = all()
+            val sample = sampleClock()
+            val now = sample.trustedNow
             val dead = values.count { it.sim.state == TreeGrowthState.DEAD }
-            val active = values.count { it.sim.state != TreeGrowthState.DEAD && it.sim.wateredUntil > clock.now() }
-            val eligible = values.filter { it.sim.state != TreeGrowthState.DEAD && it.sim.wateredUntil <= clock.now() }
+            val active = values.count { it.sim.state != TreeGrowthState.DEAD && it.sim.wateredUntil > now }
+            val eligible = values.filter { it.sim.state != TreeGrowthState.DEAD && it.sim.wateredUntil <= now }
             val quote = WaterAllSummary(eligible.size, active, dead)
-            if (!canMutateNow() || values.any { clock.now() < it.sim.at }) {
+            if (sample.tampered || values.any { now < it.sim.at }) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheTuoi304eb9)) to quote
             }
             if (number("SELECT COUNT(*) FROM tree_actions WHERE id=?", key) > 0) {
@@ -249,7 +302,7 @@ class TreeLifecycleEngine(
             }
             if (eligible.isEmpty())return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongCoCayCanTuoiE80eed)) to quote
             eligible.forEach(::waterRecord)
-            exec("INSERT INTO tree_actions VALUES(?,?,?)", key, "WATER_ALL", clock.now())
+            exec("INSERT INTO tree_actions VALUES(?,?,?)", key, "WATER_ALL", now)
             ActionResult(true, AppText.text(TextKey.CopyDaTuoi0CayBoQua1CayDangDuocTuoiVa2CayK2a0dbb, eligible.size, active, dead)) to
                 quote.copy(affected = eligible.size)
         }
@@ -260,24 +313,26 @@ class TreeLifecycleEngine(
     ): ActionResult =
         db.transaction {
             val r = get(id) ?: return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongTimThayCay2ef08e))
-            if (!safe(r))return@transaction ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheBonPhanDf5146))
+            val sample = sampleClock()
+            val now = sample.trustedNow
+            if (sample.tampered || now < r.sim.at)return@transaction ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheBonPhanDf5146))
             if (r.sim.state !=
                 TreeGrowthState.GROWING
             ) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongDungPhanChoCayTruongThanhHoacKhoHeoC74b0f))
             }
-            if (r.sim.wateredUntil <= clock.now()) {
+            if (r.sim.wateredUntil <= now) {
                 return@transaction ActionResult(
                     false,
                     AppText.text(TextKey.CopyHayTuoiCayTruocKhiBonPhan26bd2d),
                 )
             }
             if (r.sim.fertilizerEndsAt >
-                clock.now()
+                now
             ) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyCayDangCoTacDungPhanBonKhongTheCongDon1a8a0b))
             }
-            if (r.sim.lastFertilizedAt > 0 && clock.now() < r.sim.lastFertilizedAt + DAY_MS) {
+            if (r.sim.lastFertilizedAt > 0 && now < r.sim.lastFertilizedAt + DAY_MS) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyMoiCayChiDungPhanMotLanTrong24Gio9f8cec))
             }
             val tier =
@@ -294,8 +349,8 @@ class TreeLifecycleEngine(
                 id,
                 r.sim.copy(
                     fertilizerId = tier.itemId,
-                    fertilizerEndsAt = clock.now() + tier.hours * HOUR_MS,
-                    lastFertilizedAt = clock.now(),
+                    fertilizerEndsAt = now + tier.hours * HOUR_MS,
+                    lastFertilizedAt = now,
                 ),
                 lifecycleProfile(r.species),
             )
@@ -341,7 +396,7 @@ class TreeLifecycleEngine(
                 granted = receipt.granted
             }
             val kind = if (sell)"SOLD" else "REMOVED"
-            exec("INSERT INTO tree_dispositions VALUES(?,?,?,?,?,?,?)", id, key, kind, clock.now(), r.name, nominal, granted)
+            exec("INSERT INTO tree_dispositions VALUES(?,?,?,?,?,?,?)", id, key, kind, sampleClock().trustedNow, r.name, nominal, granted)
             exec("UPDATE trees SET disposition=? WHERE id=?", kind, id)
             exec("UPDATE garden_plots SET tree_id=NULL WHERE tree_id=?", id)
             ActionResult(
