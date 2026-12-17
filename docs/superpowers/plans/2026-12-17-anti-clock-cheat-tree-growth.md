@@ -36,4 +36,4 @@
 ### Task 3: Verify, Build Compact APKs, Commit, Push & Release
 - [x] **3.1** Run `:shared:testAndroidHostTest :app:testDebugUnitTest --no-daemon --rerun-tasks` and confirm all tests pass (including `AntiClockCheatTest` and `FertilizerGrowthSpeedTest`). *(4/4 `AntiClockCheatTest` + 4/4 `FertilizerGrowthSpeedTest` + `:app:testDebugUnitTest` passed.)*
 - [x] **3.2** Delete stale APKs, build `:app:assembleDebug :app:assembleFullAccess --no-daemon`, verify `zipalign -c 4` and `apksigner verify`. *(`app-debug.apk` 54.80 MB & `app-fullAccess.apk` 54.79 MB, `zipalign=0`, `apksigner=0`.)*
-- [ ] **3.3** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-fast-thumbs-034cc5a9` + tag, confirm `REMAINING_COUNT=1`.
+- [x] **3.3** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-fast-thumbs-034cc5a9` + tag, confirm `REMAINING_COUNT=1`. *(Commit `dda33af6`, release `android-anti-clock-cheat-dda33af6`, `NEW_ASSETS_COUNT=2`, `REMAINING_COUNT=1`.)*
