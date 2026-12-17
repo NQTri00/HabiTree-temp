@@ -112,6 +112,7 @@ import com.mamxanh.core.ui.R
     animated: Boolean = false,
     interactive: Boolean = false,
     windScale: Float = 1f,
+    blurred: Boolean = false,
 ) {
     if (mattedStageCountFor(species) > 0) {
         MattedGrowthPlantArtwork(
@@ -125,6 +126,7 @@ import com.mamxanh.core.ui.R
             animated = animated,
             interactive = interactive,
             windScale = windScale,
+            blurred = blurred,
         )
     } else {
         val motionModifier =

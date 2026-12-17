@@ -27,6 +27,7 @@ internal fun liveGardenRouteContent(
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var lastSyncedRevision by remember(model) { mutableStateOf<Long?>(null) }
+    var lastCollectionSyncRevision by remember(model) { mutableStateOf<Long?>(null) }
     val active = ui.route == "garden"
     LaunchedEffect(model, refresh, active) {
         if (!refresh.loading && (lastSyncedRevision == null || (active && lastSyncedRevision != refresh.revision))) {
@@ -35,7 +36,10 @@ internal fun liveGardenRouteContent(
         }
     }
     LaunchedEffect(model, ui.route, refresh.revision, refresh.loading) {
-        if (ui.route == "garden" && !refresh.loading) model.dispatch(GardenIntent.SynchronizeCollection)
+        if (ui.route == "garden" && !refresh.loading && lastCollectionSyncRevision != refresh.revision) {
+            lastCollectionSyncRevision = refresh.revision
+            model.dispatch(GardenIntent.SynchronizeCollection)
+        }
     }
     LaunchedEffect(model, lifecycle, ui) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {

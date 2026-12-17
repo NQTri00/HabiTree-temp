@@ -6,8 +6,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -49,11 +47,11 @@ fun SpeciesScreen(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .height(AppDimensions.TreeHeroArtworkHeight)
-                            .blur(AppDimensions.Dp6, BlurredEdgeTreatment.Unbounded),
+                            .height(AppDimensions.TreeHeroArtworkHeight),
                     stage = 0,
                     stages = 0,
                     tint = bp.deep.copy(alpha = AppOpacity.VALUE_14),
+                    blurred = true,
                 )
             }
             Bt(state.name, size = AppTypography.SIZE_27, bold = true, spacing = AppTypography.TRACKING_MINUS_1, align = TextAlign.Center)
@@ -81,11 +79,11 @@ fun SpeciesScreen(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .padding(AppDimensions.Dp4)
-                                .blur(AppDimensions.Dp4, BlurredEdgeTreatment.Unbounded),
+                                .padding(AppDimensions.Dp4),
                         stage = index + 1,
                         stages = state.stages,
                         tint = bp.deep.copy(alpha = AppOpacity.VALUE_12),
+                        blurred = true,
                     )
                     Box(
                         Modifier

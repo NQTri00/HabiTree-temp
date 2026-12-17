@@ -29,4 +29,4 @@
   - `CRASH=False` in `logcat`; stop emulator cleanly.
 
 ### Task 3: Commit, Push & GitHub APK Release
-- [ ] **3.1** Commit and push on `y-tuong/quangtri`, publish fresh GitHub APK release with both compact APKs, delete superseded release `android-timer-cadence-40843e47` + tag, and confirm `REMAINING_COUNT=1`.
+- [x] **3.1** Commit and push on `y-tuong/quangtri`, publish fresh GitHub APK release with both compact APKs, delete superseded release `android-timer-cadence-40843e47` + tag, and confirm `REMAINING_COUNT=1`.

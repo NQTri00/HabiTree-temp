@@ -58,7 +58,12 @@ import android.graphics.Color as AndroidColor
 import android.graphics.Paint as AndroidPaint
 
 private const val BITMAP_CACHE_CAPACITY = 96
+private const val THUMBNAIL_CACHE_CAPACITY = 128
+private const val BLURRED_SHADOW_CACHE_CAPACITY = 64
 private const val LAYER_CACHE_CAPACITY = 16
+private const val STATIC_THUMB_SAMPLE_SIZE = 2
+private const val BLUR_THUMB_SAMPLE_SIZE = 4
+private const val BLUR_RADIUS_PX = 4
 private const val STAGE_CROSSFADE_MS = 280
 private const val DEAD_SATURATION = 0.18f
 private const val CRITICAL_SATURATION = 0.55f
@@ -87,6 +92,8 @@ private data class PreparedPlantLayers(
 )
 
 private val plantBitmapCache = LruCache<String, Bitmap>(BITMAP_CACHE_CAPACITY)
+private val plantThumbnailCache = LruCache<String, ImageBitmap>(THUMBNAIL_CACHE_CAPACITY)
+private val blurredShadowCache = LruCache<String, ImageBitmap>(BLURRED_SHADOW_CACHE_CAPACITY)
 private val plantLayerCache = LruCache<String, PreparedPlantLayers>(LAYER_CACHE_CAPACITY)
 
 fun mattedStageCountFor(species: String): Int {
@@ -123,6 +130,7 @@ fun MattedGrowthPlantArtwork(
     interactive: Boolean = false,
     windScale: Float = 1f,
     stageProgress: Float? = null,
+    blurred: Boolean = false,
 ) {
     val stageIndex = resolveMattedStageIndex(species, stage, stages)
     if (stageIndex <= 0) {
@@ -132,11 +140,14 @@ fun MattedGrowthPlantArtwork(
     val context = LocalContext.current
     val inspection = LocalInspectionMode.current
     val reducedMotion =
-        remember(context, inspection) {
-            inspection ||
+        if (!animated || inspection) {
+            true
+        } else {
+            remember(context) {
                 runCatching {
                     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
                 }.getOrDefault(false)
+            }
         }
     val colorFilter =
         remember(dead, tint, careCue) {
@@ -151,7 +162,7 @@ fun MattedGrowthPlantArtwork(
             }
         }
     val targetAlpha = if (dead && tint == null) AppOpacity.VALUE_55 else AppOpacity.VALUE_1
-    val profile = lifecycleProfileOrNull(species)
+    val profile = if (animated) lifecycleProfileOrNull(species) else null
     val rigAssetDir = profile?.rigAssetDir
     val useType2ModularRig =
         profile?.renderType == PlantRenderType.MODULAR_SPRITE_RIG &&
@@ -173,16 +184,13 @@ fun MattedGrowthPlantArtwork(
             interactive = false,
             modifier = modifier.alpha(targetAlpha),
         )
-    } else if (reducedMotion || tint != null) {
-        MattedStageBitmapImage(
+    } else if (!shouldAnimate || reducedMotion || tint != null) {
+        FastStaticPlantImage(
             species = species,
             stageIndex = stageIndex,
             modifier = modifier.alpha(targetAlpha),
-            dead = dead,
-            tint = tint,
             colorFilter = colorFilter,
-            animated = false,
-            interactive = false,
+            blurred = blurred,
         )
     } else {
         Crossfade(
@@ -203,6 +211,147 @@ fun MattedGrowthPlantArtwork(
             )
         }
     }
+}
+
+@Composable
+private fun FastStaticPlantImage(
+    species: String,
+    stageIndex: Int,
+    modifier: Modifier,
+    colorFilter: ColorFilter?,
+    blurred: Boolean,
+) {
+    val context = LocalContext.current
+    val cacheKey = "$species:$stageIndex"
+    val cache = if (blurred) blurredShadowCache else plantThumbnailCache
+    val imageBitmap: ImageBitmap? =
+        if (LocalInspectionMode.current) {
+            remember(cacheKey, blurred) {
+                cache.get(cacheKey) ?: decodeStaticPlantImage(context, species, stageIndex, blurred)?.also {
+                    cache.put(cacheKey, it)
+                }
+            }
+        } else {
+            val loaded by
+                produceState<ImageBitmap?>(initialValue = cache.get(cacheKey), cacheKey, blurred) {
+                    val cached = cache.get(cacheKey)
+                    if (cached != null) {
+                        value = cached
+                    } else {
+                        val decoded =
+                            withContext(Dispatchers.IO) {
+                                decodeStaticPlantImage(context, species, stageIndex, blurred)
+                            }
+                        if (decoded != null) {
+                            cache.put(cacheKey, decoded)
+                        }
+                        value = decoded
+                    }
+                }
+            loaded
+        }
+    if (imageBitmap == null) {
+        Box(modifier)
+        return
+    }
+    Image(
+        bitmap = imageBitmap,
+        contentDescription = null,
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+        colorFilter = colorFilter,
+    )
+}
+
+private fun decodeStaticPlantImage(
+    context: android.content.Context,
+    species: String,
+    stageIndex: Int,
+    blurred: Boolean,
+): ImageBitmap? =
+    runCatching {
+        val opts =
+            BitmapFactory.Options().apply {
+                inSampleSize = if (blurred) BLUR_THUMB_SAMPLE_SIZE else STATIC_THUMB_SAMPLE_SIZE
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+        val bmp =
+            context.assets.open("plant_growth/$species/stage_$stageIndex.png").use { stream ->
+                BitmapFactory.decodeStream(stream, null, opts)
+            } ?: return@runCatching null
+        val finalBmp = if (blurred) fastBoxBlurBitmap(bmp, BLUR_RADIUS_PX) else bmp
+        finalBmp.asImageBitmap()
+    }.getOrNull()
+
+private fun fastBoxBlurBitmap(
+    src: Bitmap,
+    radius: Int,
+): Bitmap {
+    val w = src.width
+    val h = src.height
+    if (w <= 0 || h <= 0 || radius <= 0) return src
+    val pixels = IntArray(w * h)
+    src.getPixels(pixels, 0, w, 0, 0, w, h)
+    val temp = IntArray(w * h)
+    val div = radius * 2 + 1
+    repeat(2) {
+        // Horizontal pass
+        for (y in 0 until h) {
+            val row = y * w
+            var aSum = 0
+            var rSum = 0
+            var gSum = 0
+            var bSum = 0
+            for (i in -radius..radius) {
+                val p = pixels[row + i.coerceIn(0, w - 1)]
+                aSum += (p ushr 24) and 0xFF
+                rSum += (p ushr 16) and 0xFF
+                gSum += (p ushr 8) and 0xFF
+                bSum += p and 0xFF
+            }
+            for (x in 0 until w) {
+                temp[row + x] =
+                    ((aSum / div) shl 24) or
+                    ((rSum / div) shl 16) or
+                    ((gSum / div) shl 8) or
+                    (bSum / div)
+                val outP = pixels[row + (x - radius).coerceIn(0, w - 1)]
+                val inP = pixels[row + (x + radius + 1).coerceIn(0, w - 1)]
+                aSum += ((inP ushr 24) and 0xFF) - ((outP ushr 24) and 0xFF)
+                rSum += ((inP ushr 16) and 0xFF) - ((outP ushr 16) and 0xFF)
+                gSum += ((inP ushr 8) and 0xFF) - ((outP ushr 8) and 0xFF)
+                bSum += (inP and 0xFF) - (outP and 0xFF)
+            }
+        }
+        // Vertical pass
+        for (x in 0 until w) {
+            var aSum = 0
+            var rSum = 0
+            var gSum = 0
+            var bSum = 0
+            for (i in -radius..radius) {
+                val p = temp[i.coerceIn(0, h - 1) * w + x]
+                aSum += (p ushr 24) and 0xFF
+                rSum += (p ushr 16) and 0xFF
+                gSum += (p ushr 8) and 0xFF
+                bSum += p and 0xFF
+            }
+            for (y in 0 until h) {
+                pixels[y * w + x] =
+                    ((aSum / div) shl 24) or
+                    ((rSum / div) shl 16) or
+                    ((gSum / div) shl 8) or
+                    (bSum / div)
+                val outP = temp[(y - radius).coerceIn(0, h - 1) * w + x]
+                val inP = temp[(y + radius + 1).coerceIn(0, h - 1) * w + x]
+                aSum += ((inP ushr 24) and 0xFF) - ((outP ushr 24) and 0xFF)
+                rSum += ((inP ushr 16) and 0xFF) - ((outP ushr 16) and 0xFF)
+                gSum += ((inP ushr 8) and 0xFF) - ((outP ushr 8) and 0xFF)
+                bSum += (inP and 0xFF) - (outP and 0xFF)
+            }
+        }
+    }
+    return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
 }
 
 @Composable

@@ -7,8 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -33,11 +31,11 @@ fun BioSeedPreviewArtwork(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(AppDimensions.Dp4)
-                    .blur(AppDimensions.Dp5, BlurredEdgeTreatment.Unbounded),
+                    .padding(AppDimensions.Dp4),
             stage = 0,
             stages = 0,
             tint = bp.deep.copy(alpha = AppOpacity.VALUE_12),
+            blurred = true,
         )
         BioPlant(
             species = species,
@@ -111,11 +109,11 @@ fun BioProductCard(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(AppDimensions.Dp6)
-                            .blur(AppDimensions.Dp5, BlurredEdgeTreatment.Unbounded),
+                            .padding(AppDimensions.Dp6),
                     stage = 0,
                     stages = 0,
                     tint = bp.deep.copy(alpha = AppOpacity.VALUE_14),
+                    blurred = true,
                 )
             } else if (hasCustomShopItemArtwork(id)) {
                 BioShopItemArtwork(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
