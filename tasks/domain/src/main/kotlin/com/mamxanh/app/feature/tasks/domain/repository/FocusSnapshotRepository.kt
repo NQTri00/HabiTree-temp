@@ -17,6 +17,7 @@ data class FocusActiveSession(
     val session: ActiveFocusSession,
     val title: FocusSessionTitle,
     val remainingSeconds: Int,
+    val deadlineElapsedMs: Long = 0L,
 )
 
 data class FocusSnapshot(

@@ -865,6 +865,12 @@ class EngagementEngine(
                             tick = tick,
                             elapsedNow = clock.elapsed(),
                         )
+                    val deadlineElapsedMs =
+                        if (state == "RUNNING" && tick > 0L) {
+                            tick + (target - storedSeconds).coerceAtLeast(0L) * 1_000L
+                        } else {
+                            0L
+                        }
                     FocusSession(
                         it.string(0),
                         it.long(1),
@@ -874,6 +880,7 @@ class EngagementEngine(
                         liveSeconds,
                         state,
                         state == "BREAK",
+                        deadlineElapsedMs,
                     )
                 },
                 review,

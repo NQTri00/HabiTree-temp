@@ -26,8 +26,7 @@ class FocusRuntimeViewModel(
     val state = snapshot.asStateFlow()
     private var active = false
     private var ticksSincePersist = 0
-    private var anchorElapsedMs = 0L
-    private var anchorRemainingById: Map<String, Int> = emptyMap()
+    private var deadlineById: Map<String, Long> = emptyMap()
 
     init {
         viewModelScope.launch {
@@ -35,14 +34,10 @@ class FocusRuntimeViewModel(
             repository.changes.collect { refresh() }
         }
         viewModelScope.launch {
-            var nextTickAt = 0L
             while (isActive) {
                 val now = SystemClock.elapsedRealtime()
-                if (nextTickAt == 0L || now - nextTickAt > 2_000L) {
-                    nextTickAt = now + 1_000L
-                }
-                delay((nextTickAt - now).coerceAtLeast(16L))
-                nextTickAt += 1_000L
+                val nextDelay = computeNextWakeupDelayMs(now)
+                delay(nextDelay)
                 if (active) advanceTick()
             }
         }
@@ -67,13 +62,41 @@ class FocusRuntimeViewModel(
         }
     }
 
+    private fun computeNextWakeupDelayMs(nowElapsedMs: Long): Long {
+        if (!active || deadlineById.isEmpty()) return IDLE_POLL_MS
+        var minDelay = 1_000L
+        for (deadline in deadlineById.values) {
+            val candidate = nextBoundaryDelayMs(deadline, nowElapsedMs)
+            if (candidate < minDelay) minDelay = candidate
+        }
+        return minDelay.coerceIn(MIN_WAKEUP_DELAY_MS, 1_005L)
+    }
+
     private fun publishLoadedSnapshot(loaded: FocusSnapshot) {
-        anchorElapsedMs = SystemClock.elapsedRealtime()
-        anchorRemainingById =
+        val now = SystemClock.elapsedRealtime()
+        val nextDeadlines =
             loaded.active
                 .filter { it.session.state == ActiveFocusState.Running }
-                .associate { it.session.id to it.remainingSeconds }
-        snapshot.value = loaded
+                .associate { item ->
+                    val deadline =
+                        if (item.deadlineElapsedMs > 0L) {
+                            item.deadlineElapsedMs
+                        } else {
+                            now + item.remainingSeconds * 1_000L
+                        }
+                    item.session.id to deadline
+                }
+        deadlineById = nextDeadlines
+        val alignedActive =
+            loaded.active.map { item ->
+                val deadline = nextDeadlines[item.session.id]
+                if (deadline != null) {
+                    item.copy(remainingSeconds = remainingSecondsUntil(deadline, now))
+                } else {
+                    item
+                }
+            }
+        snapshot.value = loaded.copy(active = alignedActive)
     }
 
     private suspend fun refresh() {
@@ -108,26 +131,30 @@ class FocusRuntimeViewModel(
 
     private fun advanceTick() {
         val current = snapshot.value ?: return
-        val hasRunning = current.active.any { it.session.state == ActiveFocusState.Running }
-        if (!hasRunning) return
+        if (deadlineById.isEmpty()) return
 
         val now = SystemClock.elapsedRealtime()
-        val elapsedSec = ((now - anchorElapsedMs) / 1_000L).toInt().coerceAtLeast(0)
         var reachedZero = false
+        var decremented = false
         val updatedActive =
             current.active.map { item ->
-                if (item.session.state == ActiveFocusState.Running) {
-                    val base = anchorRemainingById[item.session.id] ?: item.remainingSeconds
-                    val nextRemaining = (base - elapsedSec).coerceAtLeast(0)
+                val deadline = deadlineById[item.session.id]
+                if (item.session.state == ActiveFocusState.Running && deadline != null) {
+                    val nextRemaining = remainingSecondsUntil(deadline, now)
+                    if (nextRemaining < item.remainingSeconds) decremented = true
                     if (nextRemaining == 0) reachedZero = true
                     item.copy(remainingSeconds = nextRemaining)
                 } else {
                     item
                 }
             }
-        snapshot.value = current.copy(active = updatedActive)
+        if (decremented || reachedZero) {
+            snapshot.value = current.copy(active = updatedActive)
+        }
 
-        ticksSincePersist += 1
+        if (decremented) {
+            ticksSincePersist += 1
+        }
         if (reachedZero || ticksSincePersist >= PERSIST_EVERY_SECONDS) {
             ticksSincePersist = 0
             viewModelScope.launch { persistTick(forceRefresh = reachedZero) }
@@ -155,5 +182,25 @@ class FocusRuntimeViewModel(
 
     private companion object {
         const val PERSIST_EVERY_SECONDS = 5
+        const val IDLE_POLL_MS = 250L
+        const val MIN_WAKEUP_DELAY_MS = 16L
     }
+}
+
+fun remainingSecondsUntil(
+    deadlineElapsedMs: Long,
+    nowElapsedMs: Long,
+): Int {
+    val remainingMs = (deadlineElapsedMs - nowElapsedMs).coerceAtLeast(0L)
+    return if (remainingMs == 0L) 0 else ((remainingMs + 999L) / 1_000L).toInt()
+}
+
+fun nextBoundaryDelayMs(
+    deadlineElapsedMs: Long,
+    nowElapsedMs: Long,
+): Long {
+    val remainingMs = (deadlineElapsedMs - nowElapsedMs).coerceAtLeast(0L)
+    if (remainingMs == 0L) return 1_000L
+    // Wake up 4ms past the exact integer-second boundary so remainingSecondsUntil strictly transitions.
+    return ((remainingMs - 1L) % 1_000L) + 5L
 }

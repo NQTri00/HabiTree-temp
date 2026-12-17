@@ -31,6 +31,7 @@ class FocusSessionRepositoryImpl(
                         ActiveFocusSession(session.id, state, session.taskId),
                         FocusSessionTitle(session.taskId, session.title),
                         session.remaining.toInt(),
+                        session.deadlineElapsedMs,
                     )
                 },
             eligibleTasks =

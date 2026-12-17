@@ -25,5 +25,5 @@
 - [x] **2.4** Stop `Small_Phone` cleanly (`adb emu kill`) and confirm 0 running emulators.
 
 ### Task 3: Commit, Push & GitHub APK Release
-- [ ] **3.1** Stage changed source/test/plan files (excluding `GEMINI.md` and `tools/localization/__pycache__/`), commit on `y-tuong/quangtri`, and push to `origin y-tuong/quangtri`.
-- [ ] **3.2** Create new GitHub release on `y-tuong/quangtri`, upload `app-debug.apk` and `app-fullAccess.apk` via `curl.exe --data-binary`, verify `NEW_ASSETS_COUNT=2`, delete superseded release `android-ferrovine-88a3b758` + tag, and confirm `REMAINING_COUNT=1`.
+- [x] **3.1** Stage changed source/test/plan files (excluding `GEMINI.md` and `tools/localization/__pycache__/`), commit on `y-tuong/quangtri`, and push to `origin y-tuong/quangtri`.
+- [x] **3.2** Create new GitHub release on `y-tuong/quangtri`, upload `app-debug.apk` and `app-fullAccess.apk` via `curl.exe --data-binary`, verify `NEW_ASSETS_COUNT=2`, delete superseded release `android-ferrovine-88a3b758` + tag, and confirm `REMAINING_COUNT=1`.

@@ -152,6 +152,7 @@ data class FocusSession(
     val activeSeconds: Long,
     val state: String,
     val breakPrompt: Boolean = false,
+    val deadlineElapsedMs: Long = 0L,
 ) {
     val remaining get() = (targetSeconds - activeSeconds).coerceAtLeast(0)
 }
