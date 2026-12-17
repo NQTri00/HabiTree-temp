@@ -76,6 +76,7 @@ class LivingGardenEngine(
         // Dispositions retain tree rows, so observed history is independent of plot occupancy.
         val all = rows("SELECT id,species_id,birth_at,matured_at,growth_units,disposition FROM trees ORDER BY id", 6)
         if (meta("garden_created").isBlank())put("garden_created", all.map { it.long(2) }.filter { it > 0 }.minOrNull() ?: clock.now())
+        val onboarded = meta("onboarded", "1") == "1"
         for (s in catalog) {
             val individuals = all.filter { it.string(1) == s.id }
             val active = living.filter { it.speciesId == s.id }
@@ -95,7 +96,7 @@ class LivingGardenEngine(
                 )
             val planted = individuals.map { it.long(2) }.filter { it > 0 }.minOrNull() ?: 0
             val mature = individuals.map { it.long(3) }.filter { it > 0 }.minOrNull() ?: 0
-            val discovered = if (individuals.isNotEmpty() || own(s.id) > 0)clock.now() else 0L
+            val discovered = if (individuals.isNotEmpty() || (onboarded && own(s.id) > 0))clock.now() else 0L
             exec("INSERT OR IGNORE INTO species_records(id) VALUES(?)", s.id)
             exec(
                 "UPDATE species_records SET discovered_at=CASE WHEN discovered_at=0 THEN ? ELSE discovered_at END,highest_stage=MAX(highest_stage,?),first_planted=CASE WHEN first_planted=0 THEN ? ELSE first_planted END,first_matured=CASE WHEN first_matured=0 THEN ? ELSE first_matured END,flourished=MAX(flourished,?) WHERE id=?",

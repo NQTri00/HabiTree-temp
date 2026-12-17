@@ -140,6 +140,12 @@ class EngagementEngine(
                                         }
                                     exec("UPDATE inventory SET quantity=quantity-1 WHERE item=? AND quantity>0", oldStarter)
                                     exec("DELETE FROM inventory WHERE item=? AND quantity<=0", oldStarter)
+                                    if (a.seed != oldStarter && num("SELECT COALESCE(quantity,0) FROM inventory WHERE item=?", oldStarter) == 0L) {
+                                        exec(
+                                            "UPDATE species_records SET discovered_at=0 WHERE id=? AND first_planted=0 AND highest_stage<0",
+                                            oldStarter,
+                                        )
+                                    }
                                     exec("INSERT OR IGNORE INTO inventory VALUES(?,0)", a.seed)
                                     exec("UPDATE inventory SET quantity=quantity+1 WHERE item=?", a.seed)
                                     put("starter_species", a.seed)

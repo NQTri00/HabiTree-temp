@@ -36,4 +36,4 @@
 - [x] **3.2** Run `:shared:testAndroidHostTest :app:testDebugUnitTest --no-daemon` and verify exit code 0.
 - [x] **3.3** Delete stale APKs, build compact `app-debug.apk` and `app-fullAccess.apk`, verify `zipalign -c 4` and `apksigner verify`.
 - [x] **3.4** Boot `Small_Phone`, install `app-debug.apk`, measure consecutive live timer transition intervals across 10 seconds (specifically including `x6 → x5 → x4 → x3`) and verify every single interval is ~1.0s (no fast `x5 → x4` jump) and `CRASH=False`; stop emulator cleanly.
-- [ ] **3.5** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-guide-timer-7de74012` + tag, confirm `REMAINING_COUNT=1`.
+- [x] **3.5** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-guide-timer-7de74012` + tag, confirm `REMAINING_COUNT=1`.
