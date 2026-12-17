@@ -78,8 +78,9 @@ internal fun BioReward(
         return
     }
     val quantity = world.inventoryCount(id, accessory)
+    val record = world.record(id)
     val known =
-        !encyclopedia || world.record(id).b("discovered") || world.record(id).i("planted") > 0 || world.count(id) > 0
+        !encyclopedia || record.b("discovered") || record.i("planted") > 0 || world.count(id) > 0 || record.i("highest") > 0
     val action = {
         if (encyclopedia) {
             ui.go("species", id)
@@ -109,7 +110,9 @@ internal fun BioReward(
         inventory,
         status,
         known,
-        action,
+        stage = if (encyclopedia && known) record.i("highest").coerceAtLeast(1) else 0,
+        stages = if (encyclopedia && known) item.i("stages") else 0,
+        onClick = action,
     )
 }
 

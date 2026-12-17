@@ -43,6 +43,27 @@ class FocusSessionCommandsTest {
     }
 
     @Test
+    fun toggleAndEndTargetOnlyTheRequestedTaskSession() {
+        repository.sessions =
+            listOf(
+                ActiveFocusSession("session-task-1", ActiveFocusState.Paused, taskId = 1L),
+                ActiveFocusSession("session-task-2", ActiveFocusState.Paused, taskId = 2L),
+            )
+        val expected = FocusCommandResult.Handled(repository.result)
+
+        assertEquals(expected, commands.toggle(taskId = 2L))
+        assertEquals(expected, commands.end(taskId = 2L))
+        assertEquals(FocusCommandResult.NoActiveSession, commands.toggle(taskId = 3L))
+        assertEquals(
+            listOf(
+                "session-task-2" to FocusControl.Resume,
+                "session-task-2" to FocusControl.End,
+            ),
+            repository.controls,
+        )
+    }
+
+    @Test
     fun absentSessionDoesNotWrite() {
         assertEquals(FocusCommandResult.NoActiveSession, commands.toggle())
         assertEquals(FocusCommandResult.NoActiveSession, commands.end())

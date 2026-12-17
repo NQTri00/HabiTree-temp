@@ -306,22 +306,33 @@ class EngagementEngine(
             if (!result.success)return result
         }
         val saved =
-            if (task ==
-                null
-            ) {
+            if (task == null) {
                 null
             } else {
-                rows("SELECT seconds,required,date FROM sessions WHERE task_id=? ORDER BY date DESC LIMIT 1", 3, task.id).firstOrNull()
+                rows(
+                    "SELECT seconds,required,date,tick FROM sessions WHERE task_id=? AND running=1 ORDER BY date DESC LIMIT 1",
+                    4,
+                    task.id,
+                ).firstOrNull()
+                    ?: rows("SELECT seconds,required,date,tick FROM sessions WHERE task_id=? ORDER BY date DESC LIMIT 1", 4, task.id)
+                        .firstOrNull()
             }
+        val sessionDate = saved?.string(2) ?: clock.date()
+        if (task != null) {
+            exec(
+                "UPDATE focus_sessions SET state='ENDED',tick=0 WHERE task_id=? AND state IN ('PAUSED','BREAK')",
+                task.id,
+            )
+        }
         exec(
             "INSERT INTO focus_sessions(id,task_id,title,date,target,seconds,state,tick,at,zone) VALUES(?,?,?,?,?,?,'RUNNING',?,?,?)",
             a.key,
             a.taskId,
             task?.title ?: AppText.text(TextKey.CopyTapTrungTuDo7ed36c),
-            saved?.string(2) ?: clock.date(),
+            sessionDate,
             saved?.long(1) ?: a.minutes * 60L,
             saved?.long(0) ?: 0,
-            clock.elapsed(),
+            saved?.long(3)?.takeIf { it > 0L } ?: clock.elapsed(),
             clock.now(),
             clock.zone(),
         )
@@ -348,24 +359,54 @@ class EngagementEngine(
             ) {
                 return ActionResult(false, AppText.text(TextKey.CopyNgayHoacMuiGioThayDoiBatDauPhienMoiAd49b0))
             }
+            rows("SELECT id FROM focus_sessions WHERE state='RUNNING' AND id<>?", 1, id).forEach {
+                control(it.string(0), "PAUSE")
+            }
             if (taskId != 0L) {
                 val result = phase.timer(taskId, "START")
                 if (!result.success)return result
+                val activeRow =
+                    rows(
+                        "SELECT date,seconds,required,tick FROM sessions WHERE task_id=? AND running=1 ORDER BY date DESC LIMIT 1",
+                        4,
+                        taskId,
+                    ).firstOrNull()
+                if (activeRow != null) {
+                    exec(
+                        "UPDATE focus_sessions SET date=?,seconds=?,target=?,state='RUNNING',tick=? WHERE id=?",
+                        activeRow.string(0),
+                        activeRow.long(1),
+                        activeRow.long(2),
+                        activeRow.long(3).takeIf { it > 0L } ?: clock.elapsed(),
+                        id,
+                    )
+                    return ActionResult(true, AppText.text(TextKey.CopyTiepTuc87a7ae))
+                }
             }
             exec("UPDATE focus_sessions SET state='RUNNING',tick=? WHERE id=?", clock.elapsed(), id)
             return ActionResult(true, AppText.text(TextKey.CopyTiepTuc87a7ae))
         }
+        var sessionDate = r.string(2)
         var seconds = r.long(4)
         var nextTick = clock.elapsed()
+        var taskSessionRunning = true
         if (r.string(5) == "RUNNING") {
             if (taskId != 0L) {
                 phase.timer(taskId, "TICK")
                 val sRow =
-                    rows("SELECT seconds,tick,running FROM sessions WHERE task_id=? AND date=?", 3, taskId, r.string(2))
+                    rows("SELECT seconds,tick,running,date FROM sessions WHERE task_id=? AND date=?", 4, taskId, sessionDate)
                         .firstOrNull()
-                seconds = sRow?.long(0) ?: seconds
-                if (sRow != null && sRow.int(2) == 1 && sRow.long(1) > 0L) {
-                    nextTick = sRow.long(1)
+                        ?: rows("SELECT seconds,tick,running,date FROM sessions WHERE task_id=? ORDER BY date DESC LIMIT 1", 4, taskId)
+                            .firstOrNull()
+                if (sRow != null) {
+                    seconds = sRow.long(0)
+                    sessionDate = sRow.string(3)
+                    taskSessionRunning = sRow.int(2) == 1
+                    if (taskSessionRunning && sRow.long(1) > 0L) {
+                        nextTick = sRow.long(1)
+                    }
+                } else {
+                    taskSessionRunning = false
                 }
             } else if (r.string(7) == clock.zone() && r.string(2) == clock.date()) {
                 val lastTick = r.long(6)
@@ -403,7 +444,7 @@ class EngagementEngine(
                     taskId == 0L &&
                     r.string(2) != clock.date() ||
                     taskId != 0L &&
-                    num("SELECT running FROM sessions WHERE task_id=? AND date=?", taskId, r.string(2)) == 0L
+                    !taskSessionRunning
             )
         ) {
             state = "PAUSED"
@@ -411,9 +452,17 @@ class EngagementEngine(
             state = "BREAK"
             exec("UPDATE focus_sessions SET break_shown=1 WHERE id=?", id)
         }
-        if (state != "RUNNING" && taskId != 0L)phase.timer(taskId, "PAUSE")
+        if (state != "RUNNING" && taskId != 0L) {
+            phase.timer(taskId, "PAUSE")
+            val pausedRow =
+                rows("SELECT seconds FROM sessions WHERE task_id=? AND date=?", 1, taskId, sessionDate).firstOrNull()
+            if (pausedRow != null) {
+                seconds = maxOf(seconds, pausedRow.long(0)).coerceAtMost(r.long(3))
+            }
+        }
         exec(
-            "UPDATE focus_sessions SET seconds=?,state=?,tick=? WHERE id=?",
+            "UPDATE focus_sessions SET date=?,seconds=?,state=?,tick=? WHERE id=?",
+            sessionDate,
             seconds,
             state,
             if (state == "RUNNING") nextTick else 0,

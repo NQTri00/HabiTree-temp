@@ -65,8 +65,14 @@ class FocusViewModel(
                 val key = UUID.randomUUID().toString()
                 mutate { commands.start(action.taskId, action.minutes, key) }
             }
-            FocusAction.Toggle -> mutate { commands.toggle().result() }
-            FocusAction.End -> mutate(ending = true) { commands.end().result() }
+            FocusAction.Toggle -> {
+                val targetTaskId = current.taskId.toLongOrNull()
+                mutate { commands.toggle(targetTaskId).result() }
+            }
+            FocusAction.End -> {
+                val targetTaskId = current.taskId.toLongOrNull()
+                mutate(ending = true) { commands.end(targetTaskId).result() }
+            }
             FocusAction.RequestEnd -> {
                 mutableState.value = current.copy(endError = "")
                 viewModelScope.launch { emitEvent(FocusEvent.ConfirmEnd) }

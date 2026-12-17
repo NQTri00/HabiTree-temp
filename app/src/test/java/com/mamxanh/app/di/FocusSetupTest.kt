@@ -60,4 +60,38 @@ class FocusSetupTest {
         assertEquals("Read", display.title)
         assertEquals(listOf("Write"), display.history)
     }
+
+    @Test
+    fun eachTaskHasItsOwnIndependentTimerSession() {
+        val snapshot =
+            FocusSnapshot(
+                active =
+                    listOf(
+                        FocusActiveSession(
+                            ActiveFocusSession("s1", ActiveFocusState.Paused, taskId = 1L),
+                            FocusSessionTitle(1L, "Read"),
+                            remainingSeconds = 8,
+                        ),
+                    ),
+                eligibleTasks =
+                    listOf(
+                        FocusEligibleTask(1L, "Read", 25),
+                        FocusEligibleTask(2L, "Walk", 15),
+                    ),
+            )
+
+        val task1Display = FocusState(taskId = "1", minutes = "25").display(snapshot, "")
+        assertTrue(task1Display.present)
+        assertEquals(8, task1Display.remaining)
+        assertEquals("Read", task1Display.title)
+
+        val task2Display = FocusState(taskId = "2", minutes = "25").display(snapshot, "")
+        assertFalse(task2Display.present)
+        assertEquals("2", task2Display.task)
+        assertEquals("15", task2Display.minutes)
+        assertEquals(FocusAction.Start(2L, 15), task2Display.startAction())
+
+        val freeDisplay = FocusState(taskId = "0", minutes = "25").display(snapshot, "")
+        assertFalse(freeDisplay.present)
+    }
 }

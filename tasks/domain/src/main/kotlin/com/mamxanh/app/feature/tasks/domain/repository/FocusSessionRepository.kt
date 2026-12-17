@@ -7,6 +7,7 @@ enum class ActiveFocusState { Running, Paused, Break }
 data class ActiveFocusSession(
     val id: String,
     val state: ActiveFocusState,
+    val taskId: Long = 0L,
 )
 
 enum class FocusControl { Pause, Resume, End, Tick }
@@ -59,14 +60,26 @@ class FocusSessionCommands(
         }
     }
 
-    fun toggle(): FocusCommandResult {
-        val session = repository.activeSessions().firstOrNull() ?: return FocusCommandResult.NoActiveSession
+    fun toggle(taskId: Long? = null): FocusCommandResult {
+        val session = selectSession(repository.activeSessions(), taskId) ?: return FocusCommandResult.NoActiveSession
         val action = if (session.state == ActiveFocusState.Running) FocusControl.Pause else FocusControl.Resume
         return FocusCommandResult.Handled(repository.control(session.id, action))
     }
 
-    fun end(): FocusCommandResult {
-        val session = repository.activeSessions().firstOrNull() ?: return FocusCommandResult.NoActiveSession
+    fun end(taskId: Long? = null): FocusCommandResult {
+        val session = selectSession(repository.activeSessions(), taskId) ?: return FocusCommandResult.NoActiveSession
         return FocusCommandResult.Handled(repository.control(session.id, FocusControl.End))
     }
+
+    private fun selectSession(
+        sessions: List<ActiveFocusSession>,
+        taskId: Long?,
+    ): ActiveFocusSession? =
+        when {
+            taskId == null -> sessions.firstOrNull()
+            taskId != 0L -> sessions.firstOrNull { it.taskId == taskId }
+            else ->
+                sessions.firstOrNull { it.taskId == 0L }
+                    ?: sessions.firstOrNull { it.state == ActiveFocusState.Running || it.state == ActiveFocusState.Break }
+        }
 }

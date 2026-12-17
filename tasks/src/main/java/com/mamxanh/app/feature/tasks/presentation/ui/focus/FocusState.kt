@@ -20,7 +20,16 @@ data class FocusState(
         snapshot: FocusSnapshot,
         date: String,
     ): FocusDisplay {
-        val current = snapshot.active.firstOrNull()
+        val selectedTaskId = taskId.toLongOrNull() ?: 0L
+        val current =
+            if (selectedTaskId != 0L) {
+                snapshot.active.firstOrNull { it.title.taskId == selectedTaskId }
+            } else {
+                snapshot.active.firstOrNull { it.title.taskId == 0L }
+                    ?: snapshot.active.firstOrNull {
+                        it.session.state == ActiveFocusState.Running || it.session.state == ActiveFocusState.Break
+                    }
+            }
         val eligibleTasks =
             snapshot.eligibleTasks.map { FocusTaskChoice(it.id.toString(), it.title, it.minutes) }
         val task = eligibleTasks.firstOrNull { it.id == taskId }

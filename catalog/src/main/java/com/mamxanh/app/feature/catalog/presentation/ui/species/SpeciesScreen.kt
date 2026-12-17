@@ -32,12 +32,13 @@ fun SpeciesScreen(
             BioTag(
                 state.tier + " · " + state.status,
             )
-            ;if (state.discovered) {
+            val unlocked = state.discovered || state.owned > 0 || state.highest > 0
+            if (unlocked) {
                 Spacer(Modifier.height(AppDimensions.Dp2))
                 BioPlant(
                     species = state.id,
                     modifier = Modifier.fillMaxWidth().height(AppDimensions.TreeHeroArtworkHeight),
-                    stage = state.highest,
+                    stage = state.highest.coerceAtLeast(1),
                     stages = state.stages,
                     animated = true,
                 )

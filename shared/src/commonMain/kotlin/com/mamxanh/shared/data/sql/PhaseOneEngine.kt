@@ -508,7 +508,17 @@ class PhaseOneEngine(
             materialize()
             val r = task(id) ?: return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongTimThayViec07c69c))
             val c = config(r)
-            val date = anchor(c, id)
+            val existingTodoDate =
+                if (c.kind == "TODO") {
+                    rows(
+                        "SELECT date FROM sessions WHERE task_id=? AND seconds<required ORDER BY date DESC LIMIT 1",
+                        1,
+                        id,
+                    ).firstOrNull()?.string(0)
+                } else {
+                    null
+                }
+            val date = existingTodoDate ?: anchor(c, id)
             val e = effective(c, id, date)
             if (action == "PAUSE") {
                 val runningSession =

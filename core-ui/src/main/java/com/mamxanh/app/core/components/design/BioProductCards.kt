@@ -70,6 +70,8 @@ fun BioProductCard(
     inventory: Boolean = false,
     catalogStatus: String? = null,
     known: Boolean = true,
+    stage: Int = 0,
+    stages: Int = 0,
     onClick: (() -> Unit)? = null,
 ) {
     val encyclopedia = catalogStatus != null
@@ -97,7 +99,12 @@ fun BioProductCard(
             if (seed && !encyclopedia) {
                 BioSeedPreviewArtwork(id, Modifier.fillMaxSize())
             } else if (seed && known) {
-                BioPlant(id, Modifier.fillMaxSize().padding(AppDimensions.Dp6))
+                BioPlant(
+                    species = id,
+                    modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
+                    stage = stage.coerceAtLeast(1),
+                    stages = stages,
+                )
             } else if (seed) {
                 BioPlant(
                     species = id,

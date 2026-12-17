@@ -45,13 +45,16 @@ internal fun liveEncyclopediaRouteContent(live: LiveCatalog): EncyclopediaRouteC
         item = { index, modifier ->
             val item = sortedCatalog[index]
             val entry = live.state.species(item.id)
+            val known = entry != null && (entry.discovered || entry.planted > 0 || entry.ownedSeeds > 0 || entry.highestStage > 0)
             BioProductCard(
                 BioProductDisplay(item.id, item.name, item.price, seed = true, tier = item.tier),
                 modifier,
                 quantity = 0,
                 equippedCan = "",
                 catalogStatus = entry?.status ?: AppText.text(TextKey.CopyChuaKhamPhaC0b0cb),
-                known = entry != null && (entry.discovered || entry.planted > 0 || entry.ownedSeeds > 0),
+                known = known,
+                stage = if (known) entry.highestStage.coerceAtLeast(1) else 0,
+                stages = if (known) item.formCount else 0,
             ) { live.openSpecies(item.id) }
         },
     )

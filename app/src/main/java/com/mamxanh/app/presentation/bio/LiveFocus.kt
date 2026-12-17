@@ -63,7 +63,7 @@ internal class LiveFocus(
 ) {
     val busy: Boolean get() = state.busy
     val endError: String get() = state.endError
-    val hasSession: Boolean get() = snapshot?.active?.isNotEmpty() == true
+    val hasSession: Boolean get() = display("").present
 
     fun end() = dispatch(FocusAction.End)
 

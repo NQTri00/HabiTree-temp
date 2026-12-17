@@ -28,7 +28,7 @@ class FocusSessionRepositoryImpl(
                 sessions.mapNotNull { session ->
                     val state = activeState(session.state) ?: return@mapNotNull null
                     FocusActiveSession(
-                        ActiveFocusSession(session.id, state),
+                        ActiveFocusSession(session.id, state, session.taskId),
                         FocusSessionTitle(session.taskId, session.title),
                         session.remaining.toInt(),
                     )
@@ -46,7 +46,7 @@ class FocusSessionRepositoryImpl(
     override fun activeSessions(): List<ActiveFocusSession> =
         storage.engagementSnapshot().focus.mapNotNull { session ->
             val state = activeState(session.state) ?: return@mapNotNull null
-            ActiveFocusSession(session.id, state)
+            ActiveFocusSession(session.id, state, session.taskId)
         }
 
     private fun activeState(state: String): ActiveFocusState? =
