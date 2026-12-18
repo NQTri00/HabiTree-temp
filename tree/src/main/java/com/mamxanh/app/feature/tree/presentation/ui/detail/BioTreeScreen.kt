@@ -212,12 +212,22 @@ fun BioTreeScreen(
             }
         }
         else -> {
+            val liveGrowth =
+                rememberLiveTreeGrowth(
+                    anchor = t.liveGrowth,
+                    fallbackStage = t.stage,
+                    fallbackStages = t.stages,
+                    fallbackProgress = t.progress,
+                    fallbackDead = t.growth == "dead",
+                    fallbackWatered = t.watered,
+                    fallbackMature = t.growth == "mature",
+                )
             BioCard(Modifier.fillMaxWidth()) {
                 BioFacts(
                     listOf(
                         stringResource(R.string.copy_loai_d0aa6d) to t.speciesName,
-                        stringResource(R.string.copy_giai_doan_aa70a1) to "${t.stage} / ${t.stages}",
-                        stringResource(R.string.copy_phat_trien_2d33cb) to "${t.progress}%",
+                        stringResource(R.string.copy_giai_doan_aa70a1) to "${liveGrowth.stage} / ${liveGrowth.stageCount}",
+                        stringResource(R.string.copy_phat_trien_2d33cb) to "${liveGrowth.percentage}%",
                         stringResource(R.string.copy_ngay_trong_2eb870) to t.planted,
                     ),
                 )

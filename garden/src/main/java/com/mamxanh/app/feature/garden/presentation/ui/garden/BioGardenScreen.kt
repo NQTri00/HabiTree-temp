@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -76,15 +77,29 @@ fun BioGardenScreen(
         topInset = AppDimensions.Dp0,
     ) { onAction(GardenAction.Filter(it)) }
     val plots = state.plots
+    val liveAnchors =
+        remember(plots) {
+            plots.mapNotNull { entry ->
+                val tree = entry.tree ?: return@mapNotNull null
+                val id = tree.id.toLongOrNull() ?: return@mapNotNull null
+                id to tree.liveGrowth
+            }.toMap()
+        }
+    val liveGrowthById = rememberLiveGardenGrowth(liveAnchors)
     val plotLine = bp.line
     val lockedPlotLine = bp.control
     BioGrid(plots.size) { index, modifier ->
         val entry = plots[index]
         val plot = entry.number
         val t = entry.tree
+        val live = t?.id?.toLongOrNull()?.let { liveGrowthById[it] }
+        val displayProgress = live?.percentage ?: t?.progress ?: 0
+        val displayFraction = live?.stageProgress ?: ((t?.progress ?: 0) / 100f)
+        val displayStage = live?.stage ?: t?.stage ?: 0
+        val displayDead = live?.dead ?: t?.dead ?: false
         val locked = entry.price != null
         val emptyPlot = t == null && !locked
-        val growthLabel = t?.let { "${it.progress}% · ${it.stageLabel}" }.orEmpty()
+        val growthLabel = t?.let { "$displayProgress% · ${it.stageLabel}" }.orEmpty()
         val plotModifier =
             when {
                 locked ->
@@ -134,8 +149,8 @@ fun BioGardenScreen(
                         BioPlant(
                             species = t.species,
                             modifier = Modifier.fillMaxSize().padding(AppDimensions.Dp6),
-                            dead = t.dead,
-                            stage = t.stage,
+                            dead = displayDead,
+                            stage = displayStage,
                             stages = t.stages,
                             animated = false,
                         )
@@ -217,7 +232,7 @@ fun BioGardenScreen(
                 Bt(name, size = GardenTokens.PLOT_NAME_SIZE, semi = true, maxLines = 1)
                 Spacer(Modifier.height(GardenTokens.PlotProgressTopGap))
                 if (t != null) {
-                    BioProgress(t.progress / 100f, Modifier.clearAndSetSemantics { })
+                    BioProgress(displayFraction, Modifier.clearAndSetSemantics { })
                     Spacer(Modifier.height(AppDimensions.Dp4))
                     Bt(growthLabel, Modifier.clearAndSetSemantics { }, size = GardenTokens.PLOT_METADATA_SIZE, tint = bp.muted)
                 } else {

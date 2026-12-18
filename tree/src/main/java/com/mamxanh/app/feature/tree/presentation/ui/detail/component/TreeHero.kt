@@ -41,15 +41,24 @@ fun TreeHero(
     onAction: (TreeHeroAction) -> Unit,
 ) {
     val home = state.home
-    val dead = state.dead
+    val liveGrowth =
+        rememberLiveTreeGrowth(
+            anchor = state.liveGrowth,
+            fallbackStage = state.stage,
+            fallbackStages = state.stages,
+            fallbackProgress = state.progress,
+            fallbackDead = state.dead,
+            fallbackWatered = state.watered,
+        )
+    val dead = liveGrowth.dead
     val p = bp
     val reviewEnabled = LocalPlantReviewEnabled.current && mattedStageCountFor(state.species) > 0 && !dead
     val maxReviewStage = state.stages.coerceAtLeast(mattedStageCountFor(state.species).coerceAtLeast(1))
-    var reviewStage by remember(state.species, state.stage, maxReviewStage) {
-        mutableFloatStateOf(state.stage.coerceIn(1, maxReviewStage).toFloat())
+    var reviewStage by remember(state.species, liveGrowth.stage, maxReviewStage) {
+        mutableFloatStateOf(liveGrowth.stage.coerceIn(1, maxReviewStage).toFloat())
     }
     var reviewWind by remember(state.species) { mutableFloatStateOf(1f) }
-    val displayedStage = if (reviewEnabled) reviewStage.roundToInt().coerceIn(1, maxReviewStage) else state.stage
+    val displayedStage = if (reviewEnabled) reviewStage.roundToInt().coerceIn(1, maxReviewStage) else liveGrowth.stage
     val displayedWind = if (reviewEnabled) reviewWind else 1f
     val configuration = LocalConfiguration.current
     val narrow = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
@@ -269,11 +278,11 @@ fun TreeHero(
             }
         }
         Spacer(Modifier.height(AppDimensions.Dp12))
-        BioProgress(state.progress / 100f, white = true)
+        BioProgress(liveGrowth.stageProgress, white = true)
         Spacer(Modifier.height(AppDimensions.Dp6))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Bt(state.growthCaption, size = AppTypography.SIZE_10, tint = p.muted, line = AppTypography.LINE_HEIGHT_18_6)
-            Bt("${state.progress}%", size = AppTypography.SIZE_11, tint = p.deep, mono = true, line = AppTypography.LINE_HEIGHT_18_6)
+            Bt("${liveGrowth.percentage}%", size = AppTypography.SIZE_11, tint = p.deep, mono = true, line = AppTypography.LINE_HEIGHT_18_6)
         }
         if (reviewEnabled) {
             Spacer(Modifier.height(AppDimensions.Dp12))

@@ -181,6 +181,7 @@ dependencies {
     implementation(project(":core-utils"))
     api(project(":shared"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.foundation)

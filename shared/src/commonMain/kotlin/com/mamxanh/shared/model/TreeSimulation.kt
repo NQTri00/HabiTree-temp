@@ -43,14 +43,9 @@ fun simulateTree(
     if (now <= input.at || input.state == TreeGrowthState.DEAD)return TreeSimulationResult(input, emptyList())
     var s = input
     val days = linkedMapOf<String, DailyTreeGrowth>()
-    val ageFloor = input.plantedAt + profile.minimumAgeMillis
 
     fun matureIfReady() {
-        if (s.state == TreeGrowthState.GROWING &&
-            s.at >= ageFloor &&
-            s.creditedDays >= profile.requiredGrowthDays &&
-            s.growthUnits >= profile.finalUnits
-        ) {
+        if (s.state == TreeGrowthState.GROWING && s.growthUnits >= profile.finalUnits) {
             s = s.copy(state = TreeGrowthState.MATURE, maturedAt = s.at, growthUnits = profile.finalUnits)
         }
     }
@@ -68,7 +63,7 @@ fun simulateTree(
                 1000L
             }
         val rate =
-            if (wet && s.state == TreeGrowthState.GROWING && s.dayUnits < GROWTH_DAY_UNITS) {
+            if (wet && s.state == TreeGrowthState.GROWING) {
                 baseRate + activeBoosters * SUNLIGHT_DEW_RATE_ADD
             } else {
                 0L
@@ -77,11 +72,12 @@ fun simulateTree(
         if (wet)end = minOf(end, s.wateredUntil)
         if (s.fertilizerEndsAt > s.at)end = minOf(end, s.fertilizerEndsAt)
         s.boosterEndsAt.filter { it > s.at }.minOrNull()?.let { end = minOf(end, it) }
-        if (s.state == TreeGrowthState.GROWING && ageFloor > s.at)end = minOf(end, ageFloor)
         if (!wet)end = minOf(end, s.at + (30 * DAY_MS - s.neglectMillis).coerceAtLeast(0))
         if (rate > 0) {
             fun crossing(units: Long) = s.at + (units + rate - 1) / rate
-            end = minOf(end, crossing(GROWTH_DAY_UNITS - s.dayUnits))
+            if (s.dayUnits < GROWTH_DAY_UNITS) {
+                end = minOf(end, crossing(GROWTH_DAY_UNITS - s.dayUnits))
+            }
             val next = profile.stageThresholds.firstOrNull { it > s.growthUnits }
             if (next != null)end = minOf(end, crossing(next - s.growthUnits))
         }
@@ -90,7 +86,8 @@ fun simulateTree(
             break
         }
         val elapsed = end - s.at
-        val added = minOf(elapsed * rate, GROWTH_DAY_UNITS - s.dayUnits)
+        val remainingToFinal = (profile.finalUnits - s.growthUnits).coerceAtLeast(0L)
+        val added = minOf(elapsed * rate, remainingToFinal)
         val dayUnits = s.dayUnits + added
         val credit = if (s.dayUnits < GROWTH_DAY_UNITS && dayUnits >= GROWTH_DAY_UNITS)1 else 0
         s =
@@ -164,5 +161,25 @@ fun treeStatus(
         activeExpiries.size,
         activeExpiries.firstOrNull() ?: 0L,
         activeExpiries,
+        LiveTreeGrowthAnchor(
+            speciesId = p.id,
+            sampledAt = s.at,
+            growthUnits = s.growthUnits,
+            dayUnits = s.dayUnits,
+            creditedDays = s.creditedDays,
+            plantedAt = s.plantedAt,
+            zone = s.zone,
+            day = s.day,
+            state = s.state,
+            wateredUntil = s.wateredUntil,
+            fertilizerId = s.fertilizerId,
+            fertilizerEndsAt = s.fertilizerEndsAt,
+            boosterEndsAt = activeExpiries,
+            stageIndex = index,
+            stageCount = p.stageCount,
+            stageProgress = fraction,
+            maturedAt = s.maturedAt,
+            deathAt = s.deathAt,
+        ),
     )
 }

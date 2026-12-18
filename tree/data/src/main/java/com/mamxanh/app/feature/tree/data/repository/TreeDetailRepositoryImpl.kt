@@ -47,6 +47,18 @@ internal class TreeDetailRepositoryImpl(
                     activeBoosterExpiries = tree.status.activeBoosterExpiries,
                     baseGrowthRateMillis = tree.status.baseGrowthRateMillis,
                     growthMultiplierLabel = tree.status.growthMultiplierLabel,
+                    sampledAt = tree.status.sampledAt,
+                    growthUnits = tree.status.liveGrowth?.growthUnits ?: 0L,
+                    dayUnits = tree.status.liveGrowth?.dayUnits ?: 0L,
+                    creditedDays = tree.status.growthDays,
+                    plantedAt = tree.status.plantedAt,
+                    zone = tree.status.liveGrowth?.zone.orEmpty(),
+                    day = tree.status.liveGrowth?.day.orEmpty(),
+                    fertilizerId = tree.status.fertilizerId,
+                    stageCount = tree.status.stageCount,
+                    stageProgress = tree.status.stageProgress,
+                    maturedAt = tree.status.maturedAt,
+                    deathAt = tree.status.deathAt,
                 )
         }
     }

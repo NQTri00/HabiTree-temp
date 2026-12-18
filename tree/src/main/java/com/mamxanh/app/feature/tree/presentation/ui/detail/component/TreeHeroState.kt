@@ -1,5 +1,7 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail.component
 
+import com.mamxanh.shared.model.LiveTreeGrowthAnchor
+
 data class TreeHeroState(
     val species: String,
     val name: String,
@@ -24,4 +26,5 @@ data class TreeHeroState(
     val activeBoosterExpiries: List<Long> = emptyList(),
     val baseGrowthRateMillis: Long = 1000L,
     val growthMultiplierLabel: String = "",
+    val liveGrowth: LiveTreeGrowthAnchor? = null,
 )

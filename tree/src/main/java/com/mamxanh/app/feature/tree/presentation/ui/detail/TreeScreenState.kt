@@ -1,5 +1,7 @@
 package com.mamxanh.app.feature.tree.presentation.ui.detail
 
+import com.mamxanh.shared.model.LiveTreeGrowthAnchor
+
 data class TreeScreenFertilizer(
     val id: String,
     val name: String,
@@ -34,6 +36,7 @@ data class TreeScreenState(
     val activeBoosterExpiries: List<Long> = emptyList(),
     val baseGrowthRateMillis: Long = 1000L,
     val growthMultiplierLabel: String = "",
+    val liveGrowth: LiveTreeGrowthAnchor? = null,
 ) {
     val canWater: Boolean get() = !watered && growth != "dead"
 

@@ -38,6 +38,34 @@ internal fun liveTreeContent(
     val cosmetics = gardenCosmetics
     val speciesCatalog = catalog
     val species = speciesCatalog.firstOrNull { it.id == tree?.speciesId } ?: speciesCatalog.first()
+    val liveAnchor =
+        tree?.takeIf { it.sampledAt > 0L }?.let {
+            com.mamxanh.shared.model.LiveTreeGrowthAnchor(
+                speciesId = it.speciesId,
+                sampledAt = it.sampledAt,
+                growthUnits = it.growthUnits,
+                dayUnits = it.dayUnits,
+                creditedDays = it.creditedDays,
+                plantedAt = it.plantedAt,
+                zone = it.zone,
+                day = it.day,
+                state =
+                    when (it.growth) {
+                        "dead" -> com.mamxanh.shared.model.TreeGrowthState.DEAD
+                        "mature" -> com.mamxanh.shared.model.TreeGrowthState.MATURE
+                        else -> com.mamxanh.shared.model.TreeGrowthState.GROWING
+                    },
+                wateredUntil = it.wateredUntil,
+                fertilizerId = it.fertilizerId,
+                fertilizerEndsAt = it.fertilizerEndsAt,
+                boosterEndsAt = it.activeBoosterExpiries,
+                stageIndex = (it.stage - 1).coerceAtLeast(0),
+                stageCount = it.stageCount,
+                stageProgress = it.stageProgress,
+                maturedAt = it.maturedAt,
+                deathAt = it.deathAt,
+            )
+        }
     val state =
         tree?.let {
             TreeScreenState(
@@ -113,6 +141,7 @@ internal fun liveTreeContent(
                 activeBoosterExpiries = it.activeBoosterExpiries,
                 baseGrowthRateMillis = it.baseGrowthRateMillis,
                 growthMultiplierLabel = it.growthMultiplierLabel,
+                liveGrowth = liveAnchor,
             )
         }
     return TreeRouteContent(
@@ -171,6 +200,7 @@ internal fun liveTreeContent(
                         activeBoosterExpiries = tree.activeBoosterExpiries,
                         baseGrowthRateMillis = tree.baseGrowthRateMillis,
                         growthMultiplierLabel = tree.growthMultiplierLabel,
+                        liveGrowth = liveAnchor,
                     ),
                 ) { action ->
                     when (action) {

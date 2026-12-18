@@ -6,6 +6,8 @@ import com.mamxanh.app.feature.garden.domain.model.GardenTreeGrowth
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import com.mamxanh.shared.model.Balance
+import com.mamxanh.shared.model.LiveTreeGrowthAnchor
+import com.mamxanh.shared.model.TreeGrowthState
 import com.mamxanh.shared.model.catalog
 
 data class GardenState(
@@ -56,7 +58,37 @@ data class GardenState(
                             activeBoosterCount = it.status.activeBoosterCount,
                             growthMultiplierLabel = it.status.growthMultiplierLabel,
                             stage = it.status.stageIndex + 1,
-                            stages = 0,
+                            stages = it.status.stageCount,
+                            liveGrowth =
+                                if (it.status.sampledAt > 0L) {
+                                    LiveTreeGrowthAnchor(
+                                        speciesId = it.speciesId,
+                                        sampledAt = it.status.sampledAt,
+                                        growthUnits = it.status.growthUnits,
+                                        dayUnits = it.status.dayUnits,
+                                        creditedDays = it.status.creditedDays,
+                                        plantedAt = it.status.plantedAt,
+                                        zone = it.status.zone,
+                                        day = it.status.day,
+                                        state =
+                                            when (it.status.state) {
+                                                GardenTreeGrowth.Dead -> TreeGrowthState.DEAD
+                                                GardenTreeGrowth.Mature -> TreeGrowthState.MATURE
+                                                GardenTreeGrowth.Growing -> TreeGrowthState.GROWING
+                                            },
+                                        wateredUntil = it.status.wateredUntil,
+                                        fertilizerId = it.status.fertilizerId,
+                                        fertilizerEndsAt = it.status.fertilizerEndsAt,
+                                        boosterEndsAt = it.status.activeBoosterExpiries,
+                                        stageIndex = it.status.stageIndex,
+                                        stageCount = it.status.stageCount,
+                                        stageProgress = it.status.stageProgress,
+                                        maturedAt = it.status.maturedAt,
+                                        deathAt = it.status.deathAt,
+                                    )
+                                } else {
+                                    null
+                                },
                         )
                     }
                 GardenDisplayPlot(plot.id, displayTree)

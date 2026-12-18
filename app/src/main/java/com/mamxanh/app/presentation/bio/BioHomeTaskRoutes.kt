@@ -202,6 +202,36 @@ internal fun liveHomeRouteContent(
                             activeBoosterExpiries = care.activeBoosterExpiries,
                             baseGrowthRateMillis = care.baseGrowthRateMillis,
                             growthMultiplierLabel = care.growthMultiplierLabel,
+                            liveGrowth =
+                                if (care.sampledAt > 0L) {
+                                    com.mamxanh.shared.model.LiveTreeGrowthAnchor(
+                                        speciesId = selected.speciesId,
+                                        sampledAt = care.sampledAt,
+                                        growthUnits = care.growthUnits,
+                                        dayUnits = care.dayUnits,
+                                        creditedDays = care.creditedDays,
+                                        plantedAt = care.plantedAt,
+                                        zone = care.zone,
+                                        day = care.day,
+                                        state =
+                                            when {
+                                                !care.alive -> com.mamxanh.shared.model.TreeGrowthState.DEAD
+                                                care.mature -> com.mamxanh.shared.model.TreeGrowthState.MATURE
+                                                else -> com.mamxanh.shared.model.TreeGrowthState.GROWING
+                                            },
+                                        wateredUntil = care.wateredUntil,
+                                        fertilizerId = care.fertilizerId,
+                                        fertilizerEndsAt = care.fertilizerEndsAt,
+                                        boosterEndsAt = care.activeBoosterExpiries,
+                                        stageIndex = care.stageIndex,
+                                        stageCount = care.stageCount,
+                                        stageProgress = care.stageProgress,
+                                        maturedAt = care.maturedAt,
+                                        deathAt = care.deathAt,
+                                    )
+                                } else {
+                                    null
+                                },
                         ),
                     ) { action ->
                         when (action) {

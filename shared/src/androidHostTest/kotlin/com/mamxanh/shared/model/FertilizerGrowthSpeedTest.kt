@@ -79,22 +79,22 @@ class FertilizerGrowthSpeedTest {
                 lastFertilizedAt = dayStart,
             )
 
-        // At 6 hours: Premium (1.35x) already hits the 8h daily cap (8 / 1.35 = 5.926h) and earns 1 credited day,
-        // while unfertilized is only at 6h (75% of daily cap, 0 credited days).
+        // At 6 hours: Premium (1.35x) earns 8.1h of growth units (exceeding 8h daily credit threshold -> 1 credited day),
+        // while unfertilized is at 6h (0 credited days).
         val base6h = simulateTree(unfertilized, profile, dayStart + 6 * HOUR_MS).value
         val prem6h = simulateTree(premium, profile, dayStart + 6 * HOUR_MS).value
 
         assertEquals(6 * HOUR_MS * 1000L, base6h.growthUnits)
         assertEquals(0, base6h.creditedDays)
 
-        assertEquals(GROWTH_DAY_UNITS, prem6h.growthUnits)
+        assertEquals(6 * HOUR_MS * 1350L, prem6h.growthUnits)
         assertEquals(1, prem6h.creditedDays)
 
-        // At 8 hours: both are capped at GROWTH_DAY_UNITS for the calendar day.
+        // At 8 hours: Premium continues growing past GROWTH_DAY_UNITS instead of freezing!
         val base8h = simulateTree(unfertilized, profile, dayStart + 8 * HOUR_MS).value
         val prem8h = simulateTree(premium, profile, dayStart + 8 * HOUR_MS).value
         assertEquals(GROWTH_DAY_UNITS, base8h.growthUnits)
-        assertEquals(GROWTH_DAY_UNITS, prem8h.growthUnits)
+        assertEquals(8 * HOUR_MS * 1350L, prem8h.growthUnits)
     }
 
     @Test
@@ -143,15 +143,10 @@ class FertilizerGrowthSpeedTest {
         assertEquals(60, base3m.percentage)
         assertEquals(81, prem3m.percentage)
 
-        // At 4 minutes (240s): Premium has reached 100% growthUnits (240 * 1.35 = 324s > 300s),
-        // but customMinimumAgeMillis = 5 min still keeps state = GROWING until 5m!
+        // At 4 minutes (240s): Premium has reached 100% growthUnits (240 * 1.35 = 324s > 300s) and matures immediately!
         val prem4m = simulateTree(prem, profile, dayStart + 240_000L).value
         assertEquals(profile.finalUnits, prem4m.growthUnits)
-        assertEquals(TreeGrowthState.GROWING, prem4m.state)
-
-        // At 5 minutes (300s): matures
-        val prem5m = simulateTree(prem, profile, dayStart + 300_000L).value
-        assertEquals(TreeGrowthState.MATURE, prem5m.state)
+        assertEquals(TreeGrowthState.MATURE, prem4m.state)
     }
 
     @Test
@@ -235,10 +230,32 @@ class FertilizerGrowthSpeedTest {
         assertEquals(1450L, status4h.growthRateMillis)
         assertEquals("1.45×", status4h.growthMultiplierLabel)
 
-        // Reaches full 8h daily cap (GROWTH_DAY_UNITS) in < 5h 18m (4h @ 1.55x + 1h15m @ 1.45x > 8h)
+        // Continues growing past GROWTH_DAY_UNITS without freezing (4h @ 1.55x + 1h18m @ 1.45x)
         val after5h18m = simulateTree(stacked, profile, dayStart + 5 * HOUR_MS + 18 * 60_000L).value
-        assertEquals(GROWTH_DAY_UNITS, after5h18m.growthUnits)
+        assertEquals(4 * HOUR_MS * 1550L + (1 * HOUR_MS + 18 * 60_000L) * 1450L, after5h18m.growthUnits)
         assertEquals(1, after5h18m.creditedDays)
+
+        // Regression test: 520 Sunlight Dews + Premium Fertilizer + Growth Elixir to Stage 2
+        // must NOT freeze at 45% (GROWTH_DAY_UNITS); it keeps growing smoothly past Stage 2 into Stage 3!
+        val stage2Start = profile.stageThresholds[1]
+        val heavyBoost =
+            TreeSimulation(
+                plantedAt = dayStart,
+                zone = "UTC",
+                at = dayStart,
+                day = "2023-11-15",
+                growthUnits = stage2Start,
+                dayUnits = 5_600_000_000L, // ~19% of daily credit already used before Elixir
+                wateredUntil = dayStart + 12 * HOUR_MS,
+                lastWateredAt = dayStart,
+                fertilizerId = FertilizerTier.PREMIUM.itemId,
+                fertilizerEndsAt = dayStart + 8 * HOUR_MS,
+                boosterEndsAt = List(520) { dayStart + SUNLIGHT_DEW_HOURS * HOUR_MS },
+            )
+        // After 20 minutes at 53.35x: 1,200,000 ms * 53,350 = 64.02B units > Stage 2 span (51.57B) -> reaches Stage 3!
+        val after20m = simulateTree(heavyBoost, profile, dayStart + 20 * 60_000L).value
+        val status20m = treeStatus(after20m, profile, freeStarter = false)
+        assertEquals(2, status20m.stageIndex) // 0-based index 2 = Stage 3!
 
         assertEquals("1.1×", formatGrowthMultiplier(1100L))
         assertEquals("1.35×", formatGrowthMultiplier(1350L))

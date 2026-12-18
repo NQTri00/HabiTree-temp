@@ -48,6 +48,19 @@ data class GardenTreeCare(
     val fertilizerLabel: String = "",
     val activeBoosterCount: Int = 0,
     val growthMultiplierLabel: String = "",
+    val stageCount: Int = 6,
+    val sampledAt: Long = 0L,
+    val growthUnits: Long = 0L,
+    val dayUnits: Long = 0L,
+    val creditedDays: Int = 0,
+    val plantedAt: Long = 0L,
+    val zone: String = "",
+    val day: String = "",
+    val wateredUntil: Long = 0L,
+    val fertilizerEndsAt: Long = 0L,
+    val activeBoosterExpiries: List<Long> = emptyList(),
+    val maturedAt: Long = 0L,
+    val deathAt: Long = 0L,
 ) {
     val alive: Boolean get() = state != GardenTreeGrowth.Dead
 }

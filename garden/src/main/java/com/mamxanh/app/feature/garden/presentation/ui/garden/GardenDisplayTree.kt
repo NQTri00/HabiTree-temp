@@ -1,5 +1,7 @@
 package com.mamxanh.app.feature.garden.presentation.ui.garden
 
+import com.mamxanh.shared.model.LiveTreeGrowthAnchor
+
 data class GardenDisplayTree(
     val id: String,
     val species: String,
@@ -13,4 +15,5 @@ data class GardenDisplayTree(
     val growthMultiplierLabel: String = "",
     val stage: Int = 0,
     val stages: Int = 0,
+    val liveGrowth: LiveTreeGrowthAnchor? = null,
 )

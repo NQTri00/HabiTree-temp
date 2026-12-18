@@ -31,6 +31,16 @@ data class HomeTreeCare(
     val activeBoosterExpiries: List<Long> = emptyList(),
     val baseGrowthRateMillis: Long = 1000L,
     val growthMultiplierLabel: String = "",
+    val sampledAt: Long = 0L,
+    val growthUnits: Long = 0L,
+    val dayUnits: Long = 0L,
+    val creditedDays: Int = 0,
+    val plantedAt: Long = 0L,
+    val zone: String = "",
+    val day: String = "",
+    val fertilizerId: String = "",
+    val maturedAt: Long = 0L,
+    val deathAt: Long = 0L,
 )
 
 data class HomeTaskSummary(

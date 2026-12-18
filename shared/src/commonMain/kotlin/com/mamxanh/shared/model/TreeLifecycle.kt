@@ -667,6 +667,7 @@ data class TreeStatus(
     val activeBoosterCount: Int = 0,
     val boosterEndsAt: Long = 0,
     val activeBoosterExpiries: List<Long> = emptyList(),
+    val liveGrowth: LiveTreeGrowthAnchor? = null,
 ) {
     val alive get() = state != TreeGrowthState.DEAD
     val waterActive get() = wateredUntil > sampledAt && alive
