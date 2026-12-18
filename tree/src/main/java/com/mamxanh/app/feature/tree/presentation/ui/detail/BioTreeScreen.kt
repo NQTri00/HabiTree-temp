@@ -9,9 +9,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.rememberEffectCountdownText
+import com.mamxanh.app.feature.tree.presentation.ui.detail.component.rememberLiveDewStackState
 import com.mamxanh.core.ui.R
 import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.model.SUNLIGHT_DEW_RATE_ADD
+import com.mamxanh.shared.model.formatGrowthMultiplier
 import com.mamxanh.shared.model.sunlightDewLabel
 
 @Composable
@@ -121,15 +124,18 @@ fun BioTreeScreen(
                     tint = bp.muted,
                 )
                 val fertilizerCountdown = rememberEffectCountdownText(t.fertilizerEndsAt)
-                val dewCountdown = if (t.activeBoosterCount > 0) rememberEffectCountdownText(t.boosterEndsAt) else null
-                if (t.growthMultiplierLabel.isNotBlank() || fertilizerCountdown != null || t.activeBoosterCount > 0) {
+                val liveDew = rememberLiveDewStackState(t.activeBoosterExpiries, t.activeBoosterCount, t.boosterEndsAt)
+                val liveBaseRate = if (fertilizerCountdown != null) t.baseGrowthRateMillis else 1000L
+                val liveTotalRate = liveBaseRate + liveDew.activeCount * SUNLIGHT_DEW_RATE_ADD
+                val liveMultiplierLabel = if (liveTotalRate > 1000L) formatGrowthMultiplier(liveTotalRate) else ""
+                if (liveMultiplierLabel.isNotBlank() || fertilizerCountdown != null || liveDew.activeCount > 0) {
                     Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp6)) {
-                        if (t.growthMultiplierLabel.isNotBlank()) {
+                        if (liveMultiplierLabel.isNotBlank()) {
                             val speedLabel =
                                 if (AppText.language == AppLanguage.English) {
-                                    "Growth speed · ${t.growthMultiplierLabel}"
+                                    "Growth speed · $liveMultiplierLabel"
                                 } else {
-                                    "Tốc độ lớn · ${t.growthMultiplierLabel}"
+                                    "Tốc độ lớn · $liveMultiplierLabel"
                                 }
                             BioTag(speedLabel, "fertilizer", tabularNums = true)
                         }
@@ -144,13 +150,21 @@ fun BioTreeScreen(
                                 tabularNums = true,
                             )
                         }
-                        if (t.activeBoosterCount > 0) {
-                            val dewLabel = "${sunlightDewLabel()} ×${t.activeBoosterCount}"
-                            BioTag(
-                                if (dewCountdown != null) "$dewLabel · $dewCountdown" else dewLabel,
-                                "sun",
-                                tabularNums = true,
-                            )
+                        if (liveDew.activeCount > 0) {
+                            val dewLabel = "${sunlightDewLabel()} ×${liveDew.activeCount}"
+                            val suffix =
+                                liveDew.nextExpiryCountdown?.let { nextText ->
+                                    if (liveDew.activeCount > 1) {
+                                        if (AppText.language == AppLanguage.English) {
+                                            " · Next −1 in $nextText"
+                                        } else {
+                                            " · Giảm 1 sau $nextText"
+                                        }
+                                    } else {
+                                        " · $nextText"
+                                    }
+                                }.orEmpty()
+                            BioTag("$dewLabel$suffix", "sun", tabularNums = true)
                         }
                     }
                 }

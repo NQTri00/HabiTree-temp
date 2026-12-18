@@ -27,6 +27,8 @@ import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
 import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.model.SUNLIGHT_DEW_RATE_ADD
+import com.mamxanh.shared.model.formatGrowthMultiplier
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -53,6 +55,24 @@ fun TreeHero(
     val narrow = configuration.screenWidthDp < AppThemeEffects.COMPACT_WIDTH
     val landscape = configuration.screenHeightDp < AppThemeEffects.COMPACT_HEIGHT
     val shape = bioShape(AppRadii.VALUE_26)
+    val waterCountdown = if (!dead && state.watered) rememberEffectCountdownText(state.wateredUntil) else null
+    val fertilizerCountdown = if (!dead) rememberEffectCountdownText(state.fertilizerEndsAt) else null
+    val liveDew =
+        if (!dead) {
+            rememberLiveDewStackState(state.activeBoosterExpiries, state.activeBoosterCount, state.boosterEndsAt)
+        } else {
+            LiveDewStackState(0, null)
+        }
+    val liveBaseRate = if (fertilizerCountdown != null) state.baseGrowthRateMillis else 1000L
+    val liveTotalRate = if (dead) 0L else liveBaseRate + liveDew.activeCount * SUNLIGHT_DEW_RATE_ADD
+    val liveMultiplierLabel =
+        if (!dead && liveTotalRate > 1000L) {
+            formatGrowthMultiplier(liveTotalRate)
+        } else if (!dead && state.activeBoosterExpiries.isEmpty() && state.boosterEndsAt == 0L && state.fertilizerEndsAt == 0L) {
+            state.growthMultiplierLabel
+        } else {
+            ""
+        }
     val horizontalPadding = if (narrow) AppDimensions.Dp15 else AppDimensions.Dp19
     Column(
         Modifier
@@ -96,8 +116,8 @@ fun TreeHero(
                 horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6),
             ) {
                 BioTag(state.stageLabel, dot = true)
-                if (!dead && state.growthMultiplierLabel.isNotBlank()) {
-                    BioTag(state.growthMultiplierLabel, "fertilizer", tabularNums = true)
+                if (!dead && liveMultiplierLabel.isNotBlank()) {
+                    BioTag(liveMultiplierLabel, "fertilizer", tabularNums = true)
                 }
             }
             if (home) {
@@ -214,9 +234,6 @@ fun TreeHero(
                     line = AppTypography.LINE_HEIGHT_21_7,
                 )
             }
-            val waterCountdown = if (!dead && state.watered) rememberEffectCountdownText(state.wateredUntil) else null
-            val fertilizerCountdown = if (!dead) rememberEffectCountdownText(state.fertilizerEndsAt) else null
-            val dewCountdown = if (!dead && state.activeBoosterCount > 0) rememberEffectCountdownText(state.boosterEndsAt) else null
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
@@ -236,15 +253,15 @@ fun TreeHero(
                 if (fertilizerCountdown != null) {
                     BioTag(fertilizerCountdown, "fertilizer", tabularNums = true)
                 }
-                if (!dead && state.activeBoosterCount > 0) {
+                if (!dead && liveDew.activeCount > 0) {
                     val dewPrefix =
                         if (AppText.language == AppLanguage.English) {
-                            "Dew ×${state.activeBoosterCount}"
+                            "Dew ×${liveDew.activeCount}"
                         } else {
-                            "Sương ×${state.activeBoosterCount}"
+                            "Sương ×${liveDew.activeCount}"
                         }
                     BioTag(
-                        if (dewCountdown != null) "$dewPrefix · $dewCountdown" else dewPrefix,
+                        if (liveDew.nextExpiryCountdown != null) "$dewPrefix · ${liveDew.nextExpiryCountdown}" else dewPrefix,
                         "sun",
                         tabularNums = true,
                     )

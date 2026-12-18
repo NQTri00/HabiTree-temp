@@ -186,7 +186,22 @@ class FertilizerGrowthSpeedTest {
     fun sunlightDewStacksAdditivelyWithPremiumFertilizerAndReducesGrowthTime() {
         val profile = lifecycleProfile("snake")
         val dayStart = 1_700_006_400_000L
-        val dewEnd = dayStart + SUNLIGHT_DEW_HOURS * HOUR_MS
+        val dewEnd1 = dayStart + 4 * HOUR_MS
+        val dewEnd2 = dayStart + SUNLIGHT_DEW_HOURS * HOUR_MS
+        val soloDew =
+            TreeSimulation(
+                plantedAt = dayStart,
+                zone = "UTC",
+                at = dayStart,
+                day = "2023-11-15",
+                wateredUntil = dayStart + 12 * HOUR_MS,
+                lastWateredAt = dayStart,
+                boosterEndsAt = listOf(dewEnd2), // 1.0x + 0.1x = 1.1x (1100)
+            )
+        val soloStatus = treeStatus(soloDew, profile, freeStarter = false)
+        assertEquals(1100L, soloStatus.growthRateMillis)
+        assertEquals("1.1×", soloStatus.growthMultiplierLabel)
+
         val stacked =
             TreeSimulation(
                 plantedAt = dayStart,
@@ -198,25 +213,37 @@ class FertilizerGrowthSpeedTest {
                 fertilizerId = FertilizerTier.PREMIUM.itemId, // 1.35x (1350)
                 fertilizerEndsAt = dayStart + FertilizerTier.PREMIUM.hours * HOUR_MS,
                 lastFertilizedAt = dayStart,
-                boosterEndsAt = listOf(dewEnd, dewEnd), // +1.1x (+1100) + 1.1x (+1100) => 3.55x (3550)
+                boosterEndsAt = listOf(dewEnd2, dewEnd1), // 1.35x + 0.1x + 0.1x => 1.55x (1550)
             )
 
-        // Over 1 hour: rate = 1350 + 1100 + 1100 = 3550 (3.55x normal speed!)
+        // Over 1 hour: rate = 1350 + 100 + 100 = 1550 (1.55x normal speed)
         val after1h = simulateTree(stacked, profile, dayStart + HOUR_MS).value
-        assertEquals(HOUR_MS * 3550L, after1h.growthUnits)
-
-        // Reaches full 8h daily cap (GROWTH_DAY_UNITS) in 8 / 3.55 = ~2.254h (< 2h 16m)!
-        val after2h16m = simulateTree(stacked, profile, dayStart + 2 * HOUR_MS + 16 * 60_000L).value
-        assertEquals(GROWTH_DAY_UNITS, after2h16m.growthUnits)
-        assertEquals(1, after2h16m.creditedDays)
+        assertEquals(HOUR_MS * 1550L, after1h.growthUnits)
 
         val stackedStatus = treeStatus(stacked, profile, freeStarter = false)
         assertEquals(2, stackedStatus.activeBoosterCount)
-        assertEquals(3550L, stackedStatus.growthRateMillis)
-        assertEquals("3.55×", stackedStatus.growthMultiplierLabel)
+        assertEquals(dewEnd1, stackedStatus.boosterEndsAt) // Option 2: soonest expiry first
+        assertEquals(listOf(dewEnd1, dewEnd2), stackedStatus.activeBoosterExpiries)
+        assertEquals(1550L, stackedStatus.growthRateMillis)
+        assertEquals("1.55×", stackedStatus.growthMultiplierLabel)
+
+        // After 4h, dewEnd1 expires -> drops cleanly to 1 stack (1.45x) and next expiry advances to dewEnd2
+        val after4h = simulateTree(stacked, profile, dewEnd1).value
+        val status4h = treeStatus(after4h, profile, freeStarter = false)
+        assertEquals(1, status4h.activeBoosterCount)
+        assertEquals(dewEnd2, status4h.boosterEndsAt)
+        assertEquals(1450L, status4h.growthRateMillis)
+        assertEquals("1.45×", status4h.growthMultiplierLabel)
+
+        // Reaches full 8h daily cap (GROWTH_DAY_UNITS) in < 5h 18m (4h @ 1.55x + 1h15m @ 1.45x > 8h)
+        val after5h18m = simulateTree(stacked, profile, dayStart + 5 * HOUR_MS + 18 * 60_000L).value
+        assertEquals(GROWTH_DAY_UNITS, after5h18m.growthUnits)
+        assertEquals(1, after5h18m.creditedDays)
+
         assertEquals("1.1×", formatGrowthMultiplier(1100L))
         assertEquals("1.35×", formatGrowthMultiplier(1350L))
-        assertEquals("2.45×", formatGrowthMultiplier(2450L))
+        assertEquals("1.45×", formatGrowthMultiplier(1450L))
+        assertEquals("1.55×", formatGrowthMultiplier(1550L))
         assertEquals("2×", formatGrowthMultiplier(2000L))
     }
 }

@@ -44,6 +44,8 @@ internal class TreeDetailRepositoryImpl(
                     activeFertilizerLabel = tree.status.fertilizerLabel,
                     activeBoosterCount = tree.status.activeBoosterCount,
                     boosterEndsAt = tree.status.boosterEndsAt,
+                    activeBoosterExpiries = tree.status.activeBoosterExpiries,
+                    baseGrowthRateMillis = tree.status.baseGrowthRateMillis,
                     growthMultiplierLabel = tree.status.growthMultiplierLabel,
                 )
         }

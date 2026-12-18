@@ -576,7 +576,7 @@ const val GROWTH_ELIXIR_ID = "growth_elixir"
 const val GROWTH_ELIXIR_PRICE = 1200
 const val SUNLIGHT_DEW_ID = "sunlight_dew"
 const val SUNLIGHT_DEW_PRICE = 600
-const val SUNLIGHT_DEW_RATE_ADD = 1100L
+const val SUNLIGHT_DEW_RATE_ADD = 100L
 const val SUNLIGHT_DEW_HOURS = 6
 const val SUNLIGHT_DEW_DAILY_ADS_MAX = 3
 
@@ -603,9 +603,9 @@ fun sunlightDewLabel(): String =
 
 fun sunlightDewDescription(): String =
     if (com.mamxanh.shared.localization.AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
-        "Adds +1.1× growth speed for $SUNLIGHT_DEW_HOURS hours while watered. Stackable with fertilizer and itself."
+        "Adds +0.1× growth speed (1.1× alone) for $SUNLIGHT_DEW_HOURS hours while watered. Stackable with fertilizer and itself."
     } else {
-        "Cộng thêm +1.1× tốc độ lớn trong $SUNLIGHT_DEW_HOURS giờ khi cây đã tưới. Có thể cộng dồn nhiều lần."
+        "Cộng thêm +0.1× tốc độ lớn (1.1× khi dùng riêng) trong $SUNLIGHT_DEW_HOURS giờ khi cây đã tưới. Có thể cộng dồn nhiều lần."
     }
 
 val careProducts get() =
@@ -666,20 +666,24 @@ data class TreeStatus(
     val nextStageActiveMillis: Long = 0,
     val activeBoosterCount: Int = 0,
     val boosterEndsAt: Long = 0,
+    val activeBoosterExpiries: List<Long> = emptyList(),
 ) {
     val alive get() = state != TreeGrowthState.DEAD
     val waterActive get() = wateredUntil > sampledAt && alive
     val fertilizerActive get() = fertilizerEndsAt > sampledAt && alive
+    val baseGrowthRateMillis: Long
+        get() {
+            if (!alive) return 0L
+            return if (fertilizerActive) {
+                (FertilizerTier.fromId(fertilizerId)?.rate ?: 1000).toLong()
+            } else {
+                1000L
+            }
+        }
     val growthRateMillis: Long
         get() {
             if (!alive) return 0L
-            val baseRate =
-                if (fertilizerActive) {
-                    (FertilizerTier.fromId(fertilizerId)?.rate ?: 1000).toLong()
-                } else {
-                    1000L
-                }
-            return baseRate + activeBoosterCount.coerceAtLeast(0) * SUNLIGHT_DEW_RATE_ADD
+            return baseGrowthRateMillis + activeBoosterCount.coerceAtLeast(0) * SUNLIGHT_DEW_RATE_ADD
         }
     val growthMultiplierLabel: String
         get() = if (growthRateMillis > 1000L) formatGrowthMultiplier(growthRateMillis) else ""

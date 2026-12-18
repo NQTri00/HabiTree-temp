@@ -28,6 +28,8 @@ data class HomeTreeCare(
     val fertilizerEndsAt: Long = 0L,
     val activeBoosterCount: Int = 0,
     val boosterEndsAt: Long = 0L,
+    val activeBoosterExpiries: List<Long> = emptyList(),
+    val baseGrowthRateMillis: Long = 1000L,
     val growthMultiplierLabel: String = "",
 )
 

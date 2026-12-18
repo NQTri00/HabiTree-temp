@@ -21,5 +21,7 @@ data class TreeHeroState(
     val activeFertilizerLabel: String = "",
     val activeBoosterCount: Int = 0,
     val boosterEndsAt: Long = 0L,
+    val activeBoosterExpiries: List<Long> = emptyList(),
+    val baseGrowthRateMillis: Long = 1000L,
     val growthMultiplierLabel: String = "",
 )

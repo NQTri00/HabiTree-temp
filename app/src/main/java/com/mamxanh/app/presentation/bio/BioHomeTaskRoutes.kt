@@ -199,6 +199,8 @@ internal fun liveHomeRouteContent(
                             activeFertilizerLabel = care.fertilizerLabel,
                             activeBoosterCount = care.activeBoosterCount,
                             boosterEndsAt = care.boosterEndsAt,
+                            activeBoosterExpiries = care.activeBoosterExpiries,
+                            baseGrowthRateMillis = care.baseGrowthRateMillis,
                             growthMultiplierLabel = care.growthMultiplierLabel,
                         ),
                     ) { action ->

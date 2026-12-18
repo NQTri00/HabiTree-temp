@@ -321,14 +321,14 @@ class AntiClockCheatTest {
         engine.initializeNew(id)
         assertEquals(TreeWateringResult.WATERED, engine.water(id))
 
-        // Stack Premium fertilizer (1.35x) + 2 Sunlight Dew (+1.1x + 1.1x = 3.55x)
+        // Stack Premium fertilizer (1.35x) + 2 Sunlight Dew (+0.1x + 0.1x = 1.55x)
         assertTrue(engine.fertilize(id, "fertilizer_premium").success)
         assertTrue(engine.applySunlightDew(id).success)
         assertTrue(engine.applySunlightDew(id).success)
         assertEquals(3L, db.inventory[SUNLIGHT_DEW_ID])
         clock.advanceReal(HOUR_MS)
         engine.trees()
-        assertEquals(HOUR_MS * 3550L, db.trees[id]!!.growthUnits)
+        assertEquals(HOUR_MS * 1550L, db.trees[id]!!.growthUnits)
 
         // Use Growth Elixir 5 times to jump stage 0 -> 1 -> 2 -> 3 -> 4 -> 5 (MATURE)
         for (expectedStage in 1..4) {

@@ -56,7 +56,7 @@ fun shopPurchaseProduct(id: String): BioPurchaseProduct? {
                     price = SUNLIGHT_DEW_PRICE,
                     description = sunlightDewDescription(),
                     hours = SUNLIGHT_DEW_HOURS,
-                    rate = "+1.1",
+                    rate = "+0.1",
                 ),
             )
         id == GROWTH_ELIXIR_ID ->

@@ -73,7 +73,7 @@ internal fun liveTreeContent(
                             TreeScreenFertilizer(
                                 id = SUNLIGHT_DEW_ID,
                                 name = sunlightDewLabel(),
-                                rate = "+1.1",
+                                rate = "+0.1",
                                 hours = SUNLIGHT_DEW_HOURS,
                                 quantity = it.quantities[SUNLIGHT_DEW_ID] ?: 0,
                                 stackable = true,
@@ -82,11 +82,11 @@ internal fun liveTreeContent(
                                     if (AppText.language == AppLanguage.English) {
                                         val activePrefix =
                                             if (it.activeBoosterCount > 0) "Active ×${it.activeBoosterCount} · " else ""
-                                        "${activePrefix}+1.1× · ${SUNLIGHT_DEW_HOURS}h · Stackable · Left ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                        "${activePrefix}+0.1× · ${SUNLIGHT_DEW_HOURS}h · Stackable · Left ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
                                     } else {
                                         val activePrefix =
                                             if (it.activeBoosterCount > 0) "Đang dùng ×${it.activeBoosterCount} · " else ""
-                                        "${activePrefix}+1.1× · $SUNLIGHT_DEW_HOURS giờ · Cộng dồn · Còn ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                        "${activePrefix}+0.1× · $SUNLIGHT_DEW_HOURS giờ · Cộng dồn · Còn ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
                                     },
                             ),
                             TreeScreenFertilizer(
@@ -110,6 +110,8 @@ internal fun liveTreeContent(
                 activeFertilizerLabel = it.activeFertilizerLabel,
                 activeBoosterCount = it.activeBoosterCount,
                 boosterEndsAt = it.boosterEndsAt,
+                activeBoosterExpiries = it.activeBoosterExpiries,
+                baseGrowthRateMillis = it.baseGrowthRateMillis,
                 growthMultiplierLabel = it.growthMultiplierLabel,
             )
         }
@@ -166,6 +168,8 @@ internal fun liveTreeContent(
                         activeFertilizerLabel = tree.activeFertilizerLabel,
                         activeBoosterCount = tree.activeBoosterCount,
                         boosterEndsAt = tree.boosterEndsAt,
+                        activeBoosterExpiries = tree.activeBoosterExpiries,
+                        baseGrowthRateMillis = tree.baseGrowthRateMillis,
                         growthMultiplierLabel = tree.growthMultiplierLabel,
                     ),
                 ) { action ->

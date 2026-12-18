@@ -141,6 +141,7 @@ fun treeStatus(
             s.at >= s.wateredUntil -> CareCue.THIRSTY
             else -> CareCue.HEALTHY
         }
+    val activeExpiries = s.boosterEndsAt.filter { it > s.at }.sorted()
     return TreeStatus(
         s.state,
         index,
@@ -160,7 +161,8 @@ fun treeStatus(
         if (freeStarter) 0 else plantSaleValue(p.seedPrice, index + 1),
         s.at,
         if (mature || s.state == TreeGrowthState.DEAD)0 else ((thresholds[index + 1] - s.growthUnits).coerceAtLeast(0) + 999) / 1000,
-        s.boosterEndsAt.count { it > s.at },
-        s.boosterEndsAt.filter { it > s.at }.maxOrNull() ?: 0L,
+        activeExpiries.size,
+        activeExpiries.firstOrNull() ?: 0L,
+        activeExpiries,
     )
 }

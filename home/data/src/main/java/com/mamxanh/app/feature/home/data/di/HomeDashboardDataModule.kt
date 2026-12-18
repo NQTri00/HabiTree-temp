@@ -49,6 +49,8 @@ private class AndroidHomeDashboardRepository(
                             fertilizerEndsAt = status.fertilizerEndsAt,
                             activeBoosterCount = status.activeBoosterCount,
                             boosterEndsAt = status.boosterEndsAt,
+                            activeBoosterExpiries = status.activeBoosterExpiries,
+                            baseGrowthRateMillis = status.baseGrowthRateMillis,
                             growthMultiplierLabel = status.growthMultiplierLabel,
                         ),
                     )

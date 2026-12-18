@@ -430,9 +430,9 @@ class TreeLifecycleEngine(
             ActionResult(
                 true,
                 if (AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
-                    "${sunlightDewLabel()} active (+1.1× · $stacks stack${if (stacks > 1) "s" else ""})."
+                    "${sunlightDewLabel()} active (+0.1× · $stacks stack${if (stacks > 1) "s" else ""})."
                 } else {
-                    "Đã dùng ${sunlightDewLabel()} (+1.1× · $stacks tầng cộng dồn)."
+                    "Đã dùng ${sunlightDewLabel()} (+0.1× · $stacks tầng cộng dồn)."
                 },
             )
         }
