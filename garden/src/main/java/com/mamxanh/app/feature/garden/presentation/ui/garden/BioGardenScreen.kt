@@ -139,7 +139,20 @@ fun BioGardenScreen(
                             stages = t.stages,
                             animated = false,
                         )
-                        if (!t.dead && (t.watered || t.fertilized)) {
+                        if (!t.dead && t.growthMultiplierLabel.isNotBlank()) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(AppDimensions.Dp6)
+                                    .background(AppColors.White.copy(alpha = AppOpacity.VALUE_9), bioShape(AppRadii.VALUE_10))
+                                    .border(AppDimensions.Dp1, AppColors.White, bioShape(AppRadii.VALUE_10))
+                                    .padding(horizontal = AppDimensions.Dp6, vertical = AppDimensions.Dp2),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Bt(t.growthMultiplierLabel, size = AppTypography.SIZE_10, tint = bp.deep, semi = true, mono = true)
+                            }
+                        }
+                        if (!t.dead && (t.watered || t.fertilized || t.activeBoosterCount > 0)) {
                             Column(
                                 Modifier
                                     .align(Alignment.TopEnd)
@@ -157,7 +170,7 @@ fun BioGardenScreen(
                                         Bi("water", size = AppIcons.SIZE_14, tint = bp.deep)
                                     }
                                 }
-                                if (t.fertilized) {
+                                if (t.fertilized || t.activeBoosterCount > 0) {
                                     Box(
                                         Modifier
                                             .size(AppDimensions.Dp24)
@@ -165,7 +178,11 @@ fun BioGardenScreen(
                                             .border(AppDimensions.Dp1, AppColors.White, CircleShape),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Bi("fertilizer", size = AppIcons.SIZE_14, tint = bp.deep)
+                                        Bi(
+                                            if (t.activeBoosterCount > 0 && !t.fertilized) "sun" else "fertilizer",
+                                            size = AppIcons.SIZE_14,
+                                            tint = bp.deep,
+                                        )
                                     }
                                 }
                             }

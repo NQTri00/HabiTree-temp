@@ -10,6 +10,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.rememberEffectCountdownText
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppLanguage
+import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.model.sunlightDewLabel
 
 @Composable
 fun BioTreeScreen(
@@ -118,15 +121,38 @@ fun BioTreeScreen(
                     tint = bp.muted,
                 )
                 val fertilizerCountdown = rememberEffectCountdownText(t.fertilizerEndsAt)
-                if (fertilizerCountdown != null) {
-                    BioTag(
-                        if (t.activeFertilizerLabel.isNotBlank()) {
-                            "${t.activeFertilizerLabel} · $fertilizerCountdown"
-                        } else {
-                            fertilizerCountdown
-                        },
-                        "fertilizer",
-                    )
+                val dewCountdown = if (t.activeBoosterCount > 0) rememberEffectCountdownText(t.boosterEndsAt) else null
+                if (t.growthMultiplierLabel.isNotBlank() || fertilizerCountdown != null || t.activeBoosterCount > 0) {
+                    Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp6)) {
+                        if (t.growthMultiplierLabel.isNotBlank()) {
+                            val speedLabel =
+                                if (AppText.language == AppLanguage.English) {
+                                    "Growth speed · ${t.growthMultiplierLabel}"
+                                } else {
+                                    "Tốc độ lớn · ${t.growthMultiplierLabel}"
+                                }
+                            BioTag(speedLabel, "fertilizer", tabularNums = true)
+                        }
+                        if (fertilizerCountdown != null) {
+                            BioTag(
+                                if (t.activeFertilizerLabel.isNotBlank()) {
+                                    "${t.activeFertilizerLabel} · $fertilizerCountdown"
+                                } else {
+                                    fertilizerCountdown
+                                },
+                                "fertilizer",
+                                tabularNums = true,
+                            )
+                        }
+                        if (t.activeBoosterCount > 0) {
+                            val dewLabel = "${sunlightDewLabel()} ×${t.activeBoosterCount}"
+                            BioTag(
+                                if (dewCountdown != null) "$dewLabel · $dewCountdown" else dewLabel,
+                                "sun",
+                                tabularNums = true,
+                            )
+                        }
+                    }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp12)) {
                     t.fertilizers.forEach { p ->

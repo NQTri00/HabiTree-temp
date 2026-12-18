@@ -209,5 +209,14 @@ class FertilizerGrowthSpeedTest {
         val after2h16m = simulateTree(stacked, profile, dayStart + 2 * HOUR_MS + 16 * 60_000L).value
         assertEquals(GROWTH_DAY_UNITS, after2h16m.growthUnits)
         assertEquals(1, after2h16m.creditedDays)
+
+        val stackedStatus = treeStatus(stacked, profile, freeStarter = false)
+        assertEquals(2, stackedStatus.activeBoosterCount)
+        assertEquals(3550L, stackedStatus.growthRateMillis)
+        assertEquals("3.55×", stackedStatus.growthMultiplierLabel)
+        assertEquals("1.1×", formatGrowthMultiplier(1100L))
+        assertEquals("1.35×", formatGrowthMultiplier(1350L))
+        assertEquals("2.45×", formatGrowthMultiplier(2450L))
+        assertEquals("2×", formatGrowthMultiplier(2000L))
     }
 }

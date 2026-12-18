@@ -80,9 +80,13 @@ internal fun liveTreeContent(
                                 requiresWater = true,
                                 subtitleOverride =
                                     if (AppText.language == AppLanguage.English) {
-                                        "+1.1× · ${SUNLIGHT_DEW_HOURS}h · Stackable · Left ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                        val activePrefix =
+                                            if (it.activeBoosterCount > 0) "Active ×${it.activeBoosterCount} · " else ""
+                                        "${activePrefix}+1.1× · ${SUNLIGHT_DEW_HOURS}h · Stackable · Left ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
                                     } else {
-                                        "+1.1× · $SUNLIGHT_DEW_HOURS giờ · Cộng dồn · Còn ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                        val activePrefix =
+                                            if (it.activeBoosterCount > 0) "Đang dùng ×${it.activeBoosterCount} · " else ""
+                                        "${activePrefix}+1.1× · $SUNLIGHT_DEW_HOURS giờ · Cộng dồn · Còn ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
                                     },
                             ),
                             TreeScreenFertilizer(
@@ -104,6 +108,9 @@ internal fun liveTreeContent(
                 wateredUntil = it.wateredUntil,
                 fertilizerEndsAt = it.fertilizerEndsAt,
                 activeFertilizerLabel = it.activeFertilizerLabel,
+                activeBoosterCount = it.activeBoosterCount,
+                boosterEndsAt = it.boosterEndsAt,
+                growthMultiplierLabel = it.growthMultiplierLabel,
             )
         }
     return TreeRouteContent(
@@ -157,6 +164,9 @@ internal fun liveTreeContent(
                         wateredUntil = tree.wateredUntil,
                         fertilizerEndsAt = tree.fertilizerEndsAt,
                         activeFertilizerLabel = tree.activeFertilizerLabel,
+                        activeBoosterCount = tree.activeBoosterCount,
+                        boosterEndsAt = tree.boosterEndsAt,
+                        growthMultiplierLabel = tree.growthMultiplierLabel,
                     ),
                 ) { action ->
                     when (action) {

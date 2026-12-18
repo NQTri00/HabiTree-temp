@@ -669,6 +669,20 @@ data class TreeStatus(
 ) {
     val alive get() = state != TreeGrowthState.DEAD
     val waterActive get() = wateredUntil > sampledAt && alive
+    val fertilizerActive get() = fertilizerEndsAt > sampledAt && alive
+    val growthRateMillis: Long
+        get() {
+            if (!alive) return 0L
+            val baseRate =
+                if (fertilizerActive) {
+                    (FertilizerTier.fromId(fertilizerId)?.rate ?: 1000).toLong()
+                } else {
+                    1000L
+                }
+            return baseRate + activeBoosterCount.coerceAtLeast(0) * SUNLIGHT_DEW_RATE_ADD
+        }
+    val growthMultiplierLabel: String
+        get() = if (growthRateMillis > 1000L) formatGrowthMultiplier(growthRateMillis) else ""
     val canWater get() = alive && !waterActive
     val canFertilize get() =
         state == TreeGrowthState.GROWING &&
@@ -700,6 +714,17 @@ data class TreeStatus(
         } else {
             ""
         }
+}
+
+fun formatGrowthMultiplier(rateMillis: Long): String {
+    val hundredths = ((rateMillis.coerceAtLeast(0L) + 5L) / 10L)
+    val whole = hundredths / 100L
+    val frac = (hundredths % 100L).toInt()
+    return when {
+        frac == 0 -> "${whole}×"
+        frac % 10 == 0 -> "$whole.${frac / 10}×"
+        else -> "$whole.${frac.toString().padStart(2, '0')}×"
+    }
 }
 
 fun remainingTime(

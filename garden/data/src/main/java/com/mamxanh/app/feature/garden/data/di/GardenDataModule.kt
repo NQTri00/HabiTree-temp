@@ -52,6 +52,8 @@ private class AndroidGardenRepository(
                             stateLabel = care.stateLabel,
                             waterLabel = care.waterLabel,
                             fertilizerLabel = care.fertilizerLabel,
+                            activeBoosterCount = care.activeBoosterCount,
+                            growthMultiplierLabel = care.growthMultiplierLabel,
                         ),
                     )
                 },

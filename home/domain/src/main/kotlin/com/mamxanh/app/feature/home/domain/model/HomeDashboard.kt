@@ -26,6 +26,9 @@ data class HomeTreeCare(
     val mature: Boolean = false,
     val wateredUntil: Long = 0L,
     val fertilizerEndsAt: Long = 0L,
+    val activeBoosterCount: Int = 0,
+    val boosterEndsAt: Long = 0L,
+    val growthMultiplierLabel: String = "",
 )
 
 data class HomeTaskSummary(

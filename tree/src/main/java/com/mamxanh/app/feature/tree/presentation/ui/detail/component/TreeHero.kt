@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppLanguage
+import com.mamxanh.shared.localization.AppText
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -89,7 +91,15 @@ fun TreeHero(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BioTag(state.stageLabel, dot = true)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6),
+            ) {
+                BioTag(state.stageLabel, dot = true)
+                if (!dead && state.growthMultiplierLabel.isNotBlank()) {
+                    BioTag(state.growthMultiplierLabel, "fertilizer", tabularNums = true)
+                }
+            }
             if (home) {
                 BioTextAction(stringResource(R.string.copy_doi_cay_fada9c), { onAction(TreeHeroAction.ChooseTree) }, "next")
             } else {
@@ -206,6 +216,7 @@ fun TreeHero(
             }
             val waterCountdown = if (!dead && state.watered) rememberEffectCountdownText(state.wateredUntil) else null
             val fertilizerCountdown = if (!dead) rememberEffectCountdownText(state.fertilizerEndsAt) else null
+            val dewCountdown = if (!dead && state.activeBoosterCount > 0) rememberEffectCountdownText(state.boosterEndsAt) else null
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(AppDimensions.Dp4),
@@ -224,6 +235,19 @@ fun TreeHero(
                 )
                 if (fertilizerCountdown != null) {
                     BioTag(fertilizerCountdown, "fertilizer", tabularNums = true)
+                }
+                if (!dead && state.activeBoosterCount > 0) {
+                    val dewPrefix =
+                        if (AppText.language == AppLanguage.English) {
+                            "Dew ×${state.activeBoosterCount}"
+                        } else {
+                            "Sương ×${state.activeBoosterCount}"
+                        }
+                    BioTag(
+                        if (dewCountdown != null) "$dewPrefix · $dewCountdown" else dewPrefix,
+                        "sun",
+                        tabularNums = true,
+                    )
                 }
             }
         }

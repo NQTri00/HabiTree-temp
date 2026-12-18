@@ -17,6 +17,9 @@ data class TreeDetailRecord(
     val wateredUntil: Long = 0L,
     val fertilizerEndsAt: Long = 0L,
     val activeFertilizerLabel: String = "",
+    val activeBoosterCount: Int = 0,
+    val boosterEndsAt: Long = 0L,
+    val growthMultiplierLabel: String = "",
 )
 
 fun interface TreeDetailRepository {

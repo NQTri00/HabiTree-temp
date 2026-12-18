@@ -1,4 +1,4 @@
-﻿package com.mamxanh.app.feature.tree.data.repository
+package com.mamxanh.app.feature.tree.data.repository
 
 import com.mamxanh.app.feature.tree.domain.repository.TreeDetailRecord
 import com.mamxanh.app.feature.tree.domain.repository.TreeDetailRepository
@@ -42,6 +42,9 @@ internal class TreeDetailRepositoryImpl(
                     wateredUntil = tree.status.wateredUntil,
                     fertilizerEndsAt = tree.status.fertilizerEndsAt,
                     activeFertilizerLabel = tree.status.fertilizerLabel,
+                    activeBoosterCount = tree.status.activeBoosterCount,
+                    boosterEndsAt = tree.status.boosterEndsAt,
+                    growthMultiplierLabel = tree.status.growthMultiplierLabel,
                 )
         }
     }

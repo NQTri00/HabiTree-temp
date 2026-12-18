@@ -197,6 +197,9 @@ internal fun liveHomeRouteContent(
                             wateredUntil = care.wateredUntil,
                             fertilizerEndsAt = care.fertilizerEndsAt,
                             activeFertilizerLabel = care.fertilizerLabel,
+                            activeBoosterCount = care.activeBoosterCount,
+                            boosterEndsAt = care.boosterEndsAt,
+                            growthMultiplierLabel = care.growthMultiplierLabel,
                         ),
                     ) { action ->
                         when (action) {

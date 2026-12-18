@@ -46,6 +46,8 @@ data class GardenTreeCare(
     val stateLabel: String = "",
     val waterLabel: String = "",
     val fertilizerLabel: String = "",
+    val activeBoosterCount: Int = 0,
+    val growthMultiplierLabel: String = "",
 ) {
     val alive: Boolean get() = state != GardenTreeGrowth.Dead
 }

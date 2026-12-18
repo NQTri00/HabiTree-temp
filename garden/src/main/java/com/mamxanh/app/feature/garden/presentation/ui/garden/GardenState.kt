@@ -53,6 +53,8 @@ data class GardenState(
                             dead = growth == GardenTreeGrowth.Dead,
                             watered = watered,
                             fertilized = it.status.fertilizerLabel.isNotBlank(),
+                            activeBoosterCount = it.status.activeBoosterCount,
+                            growthMultiplierLabel = it.status.growthMultiplierLabel,
                             stage = it.status.stageIndex + 1,
                             stages = 0,
                         )

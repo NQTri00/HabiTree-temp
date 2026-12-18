@@ -9,6 +9,8 @@ data class GardenDisplayTree(
     val dead: Boolean,
     val watered: Boolean,
     val fertilized: Boolean = false,
+    val activeBoosterCount: Int = 0,
+    val growthMultiplierLabel: String = "",
     val stage: Int = 0,
     val stages: Int = 0,
 )
