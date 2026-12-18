@@ -136,7 +136,6 @@ fun CoinStoreScreen(
                 Bi("coin", size = AppIcons.SIZE_15, tint = AppColors.SwatchFF765F27)
                 Bt(formatCompactCoins(coins), size = AppTypography.SIZE_12, mono = true)
             }
-            BioIconButton("close", onClose, tint = bp.muted)
         }
         Box(
             Modifier

@@ -14,4 +14,4 @@
 - [x] **2.1** Boot `Small_Phone` headless (`-no-window -gpu auto`), install `app-fullAccess.apk`, launch fresh (`pm clear`), capture and visually inspect (`read_file`): `verify_home_en.png`, `verify_coin_store.png`, `verify_shop_care.png`, `verify_sunlight_dew_modal.png`, `verify_app_drawer_icon.png`, confirming `CRASH=False` and emulator stopped cleanly.
 
 ### Task 3: Commit, Push & Publish GitHub Release
-- [ ] **3.1** Commit all validated changes on `y-tuong/quangtri`, push, publish GitHub release with both APKs, delete superseded release `android-fertilizer-reuse-ac4afc48` + tag, confirm `REMAINING_COUNT=1`.
+- [x] **3.1** Commit all validated changes on `y-tuong/quangtri`, push, publish GitHub release with both APKs, delete superseded release `android-fertilizer-reuse-ac4afc48` + tag, confirm `REMAINING_COUNT=1`. *(Commit `a0b43460`, release `android-shop-coin-icon-a0b43460`, `NEW_ASSETS_COUNT=2`, `REMAINING_COUNT=1`.)*
