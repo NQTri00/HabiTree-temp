@@ -41,7 +41,30 @@ class BackupService(
         }
     }
 
+    sealed class DecodedBackup {
+        data class Progression(
+            val backup: ProgressionBackup,
+        ) : DecodedBackup()
+
+        data class Legacy(
+            val backup: GameBackup,
+        ) : DecodedBackup()
+    }
+
     fun inspect(uri: Uri) = GameBackupCodec.decode(read(uri)).also(::validate)
+
+    fun inspectAny(uri: Uri): DecodedBackup {
+        val bytes = read(uri)
+        return if (ProgressionBackupCodec.isProgressionPayload(bytes)) {
+            val progression = ProgressionBackupCodec.decode(bytes)
+            validateProgression(progression)
+            DecodedBackup.Progression(progression)
+        } else {
+            val legacy = GameBackupCodec.decode(bytes)
+            validate(legacy)
+            DecodedBackup.Legacy(legacy)
+        }
+    }
 
     private fun validate(backup: GameBackup) {
         SQLiteDatabase.create(null).use { sql ->
@@ -52,8 +75,17 @@ class BackupService(
         }
     }
 
+    private fun validateProgression(backup: ProgressionBackup) {
+        SQLiteDatabase.create(null).use { sql ->
+            val c = AndroidGameSqlConnection { sql }
+            sql.execSQL("PRAGMA foreign_keys=ON")
+            GameSchema.create(c)
+            ProgressionBackupEngine(c).restore(backup)
+        }
+    }
+
     fun export(uri: Uri) {
-        val bytes = GameBackupCodec.encode(storage.backup(version, System.currentTimeMillis()))
+        val bytes = ProgressionBackupCodec.encode(storage.exportProgression(version, System.currentTimeMillis()))
         requireNotNull(context.contentResolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
     }
 
@@ -87,6 +119,19 @@ class BackupService(
         storage.restore(backup)
         afterReplacement()
     }
+
+    fun restoreProgression(backup: ProgressionBackup) {
+        validateProgression(backup)
+        safetyCopy()
+        storage.restoreProgression(backup)
+        afterReplacement()
+    }
+
+    fun restoreAny(decoded: DecodedBackup) =
+        when (decoded) {
+            is DecodedBackup.Progression -> restoreProgression(decoded.backup)
+            is DecodedBackup.Legacy -> restore(decoded.backup)
+        }
 
     fun recover() {
         require(safety.length() in 80..GameBackupCodec.MAX_BYTES.toLong())

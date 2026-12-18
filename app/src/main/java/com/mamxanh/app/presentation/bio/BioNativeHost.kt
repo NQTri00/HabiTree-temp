@@ -31,6 +31,7 @@ import org.koin.compose.koinInject
     val home = koinViewModel<HomeViewModel>()
     val homeState by home.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val cachedHomeSpecies = remember(context) { StartupThemePrefs.readLastHomeSpecies(context) }
     val initiallyOnboarded = remember(storage) { storage.gameStatus().onboarded }
     val ui =
         rememberSaveable(saver = BioController.Saver) {
@@ -51,6 +52,9 @@ import org.koin.compose.koinInject
         if (!world.loading &&
             !homeState.isLoading
         ) {
+            if (homeSpecies.isNotBlank()) {
+                StartupThemePrefs.writeLastHomeSpecies(context, homeSpecies)
+            }
             withContext(Dispatchers.IO) { HabiTreeLauncherIcon.update(context.applicationContext, homeSpecies) }
         }
     }
@@ -140,5 +144,6 @@ import org.koin.compose.koinInject
         koinInject<HabiTreeRouteRegistry>(),
         refreshWorld = ::refresh,
         home = LiveHome(homeState, home::dispatch),
+        initialHomeSpecies = cachedHomeSpecies,
     )
 }

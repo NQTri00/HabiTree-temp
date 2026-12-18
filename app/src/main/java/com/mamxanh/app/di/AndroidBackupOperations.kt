@@ -22,15 +22,28 @@ internal class AndroidBackupOperations(
 
     override suspend fun inspect(document: String): InspectedBackup =
         withContext(Dispatchers.IO) {
-            val backup = service.inspect(Uri.parse(document))
-            object : InspectedBackup {
-                override val tasks = backup.count("tasks")
-                override val trees = backup.count("trees")
-                override val occurrences = backup.count("occurrences")
-                override val createdAt = backup.createdAt
-                override val schema = backup.schema
+            val decoded = service.inspectAny(Uri.parse(document))
+            when (decoded) {
+                is BackupService.DecodedBackup.Progression ->
+                    object : InspectedBackup {
+                        override val tasks = 0
+                        override val trees = decoded.backup.trees.size
+                        override val occurrences = decoded.backup.collection.size
+                        override val createdAt = decoded.backup.createdAt
+                        override val schema = decoded.backup.schemaVersion
 
-                override suspend fun restore() = withContext(Dispatchers.IO) { service.restore(backup) }
+                        override suspend fun restore() = withContext(Dispatchers.IO) { service.restoreAny(decoded) }
+                    }
+                is BackupService.DecodedBackup.Legacy ->
+                    object : InspectedBackup {
+                        override val tasks = decoded.backup.count("tasks")
+                        override val trees = decoded.backup.count("trees")
+                        override val occurrences = decoded.backup.count("occurrences")
+                        override val createdAt = decoded.backup.createdAt
+                        override val schema = decoded.backup.schema
+
+                        override suspend fun restore() = withContext(Dispatchers.IO) { service.restoreAny(decoded) }
+                    }
             }
         }
 

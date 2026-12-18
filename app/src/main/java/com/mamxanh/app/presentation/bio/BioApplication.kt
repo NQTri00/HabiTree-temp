@@ -34,6 +34,7 @@ import com.mamxanh.shared.localization.TextKey
     routes: HabiTreeRouteRegistry = previewRouteRegistry,
     refreshWorld: suspend () -> Unit = {},
     home: LiveHome? = null,
+    initialHomeSpecies: String = "",
 ) {
     ui.isNativeHost = world.native
     val liveDataVersion = world.liveDataVersion
@@ -65,7 +66,7 @@ import com.mamxanh.shared.localization.TextKey
     val liveHome = if (world.native) requireNotNull(home) else null
     val homeSpecies =
         if (world.native) {
-            liveHome?.state?.selectedTreeSpecies.orEmpty()
+            liveHome?.state?.selectedTreeSpecies?.ifBlank { initialHomeSpecies } ?: initialHomeSpecies
         } else {
             world.treeSpecies(ui.selectedHomeTreeId).orEmpty()
         }

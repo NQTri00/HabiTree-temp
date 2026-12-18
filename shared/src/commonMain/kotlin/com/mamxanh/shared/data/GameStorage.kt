@@ -23,6 +23,14 @@ class GameStorage(
 
     fun restore(backup: com.mamxanh.shared.data.sql.GameBackup) = database.restore(backup).also { changed() }
 
+    fun exportProgression(
+        appVersion: String,
+        createdAt: Long,
+    ) = database.exportProgression(appVersion, createdAt)
+
+    fun restoreProgression(backup: com.mamxanh.shared.data.sql.ProgressionBackup) =
+        database.restoreProgression(backup).also { changed() }
+
     fun gameStatus() = database.gameStatus()
 
     fun livingGarden() = database.livingGarden()

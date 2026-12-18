@@ -63,11 +63,11 @@ internal fun BindAndroidBackup(
                             backupModel.dispatch(BackupAction.Cancelled)
                         } else {
                             when (event.operation) {
-                                BackupOperation.Export -> export.launch("MamXanh-" + System.currentTimeMillis() + ".mamxanh")
+                                BackupOperation.Export -> export.launch("HabiTree-save-" + System.currentTimeMillis() + ".htsave")
                                 BackupOperation.Diagnostics -> diagnostics.launch("MamXanh-diagnostics.txt")
                                 BackupOperation.Import ->
                                     import.launch(
-                                        arrayOf("application/octet-stream", "text/plain", "application/zip", "application/json"),
+                                        arrayOf("*/*"),
                                     )
                                 BackupOperation.Clear, BackupOperation.Recover, BackupOperation.Restore -> error("No document picker")
                             }

@@ -11,6 +11,14 @@ interface GameDatabase {
 
     fun restore(backup: com.mamxanh.shared.data.sql.GameBackup)
 
+    fun exportProgression(
+        appVersion: String,
+        createdAt: Long,
+    ): com.mamxanh.shared.data.sql.ProgressionBackup =
+        com.mamxanh.shared.data.sql.ProgressionBackup(appVersion = appVersion, createdAt = createdAt)
+
+    fun restoreProgression(backup: com.mamxanh.shared.data.sql.ProgressionBackup) {}
+
     fun gameStatus(): GameStatus
 
     fun livingGarden(): LivingGardenSnapshot

@@ -6,8 +6,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.toArgb
+import com.mamxanh.app.core.components.design.bioPaletteForSpecies
 import com.mamxanh.app.feature.tasks.presentation.timer.FocusRuntimeViewModel
 import com.mamxanh.app.feature.tasks.presentation.timer.TaskTimerViewModel
+import com.mamxanh.app.presentation.bio.StartupThemePrefs
 import com.mamxanh.app.presentation.ui.MamXanhApp
 import org.koin.androidx.compose.koinViewModel
 
@@ -46,6 +49,8 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        val startupSpecies = StartupThemePrefs.readLastHomeSpecies(this)
+        window.decorView.setBackgroundColor(bioPaletteForSpecies(startupSpecies).bg.toArgb())
         setContent {
             val taskTimers: TaskTimerViewModel = koinViewModel()
             val focusRuntime: FocusRuntimeViewModel = koinViewModel()

@@ -58,6 +58,13 @@ class SqlGameDatabase(
 
     override fun restore(backup: GameBackup) = GameBackupEngine(connection).restore(backup)
 
+    override fun exportProgression(
+        appVersion: String,
+        createdAt: Long,
+    ) = ProgressionBackupEngine(connection).extract(appVersion, createdAt)
+
+    override fun restoreProgression(backup: ProgressionBackup) = ProgressionBackupEngine(connection).restore(backup)
+
     override fun gameStatus(): GameStatus {
         val status =
             rows("SELECT k,v FROM meta WHERE k IN ('coins','onboarded')", 2)
