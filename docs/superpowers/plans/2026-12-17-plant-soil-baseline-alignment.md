@@ -24,4 +24,4 @@
 
 ### Task 3: Build Compact APKs, Commit, Push & Release
 - [x] **3.1** Delete stale APKs, run `:app:assembleDebug :app:assembleFullAccess --no-daemon`, verify `zipalign -c 4` and `apksigner verify`. *(`app-debug.apk` 54.80 MB & `app-fullAccess.apk` 54.79 MB, `zipalign=0`, `apksigner=0`.)*
-- [ ] **3.2** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-anti-clock-cheat-dda33af6` + tag, confirm `REMAINING_COUNT=1`.
+- [x] **3.2** Commit, push on `y-tuong/quangtri`, publish fresh GitHub release with both APKs, delete superseded release `android-anti-clock-cheat-dda33af6` + tag, confirm `REMAINING_COUNT=1`. *(Commit `3c6456d3`, release `android-soil-baseline-3c6456d3`, `NEW_ASSETS_COUNT=2`, `REMAINING_COUNT=1`.)*

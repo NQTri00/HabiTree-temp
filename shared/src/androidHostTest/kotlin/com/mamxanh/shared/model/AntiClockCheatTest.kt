@@ -307,4 +307,42 @@ class AntiClockCheatTest {
         assertTrue(engine.fertilize(id, "fertilizer").success)
         assertEquals(1L, db.inventory["fertilizer"])
     }
+
+    @Test
+    fun growthElixirJumpsOneStagePerUseUntilMatureAndSunlightDewStacks() {
+        val db = FakeTreeSqlConnection()
+        db.inventory[GROWTH_ELIXIR_ID] = 10L
+        db.inventory[SUNLIGHT_DEW_ID] = 5L
+        val start = 1_700_006_400_000L
+        val clock = TamperableTestClock(wallTime = start, elapsedTime = 50_000L)
+        val engine = TreeLifecycleEngine(db, clock)
+
+        val id = db.insertTree(1L, "snake") // 6 stages (indices 0..5)
+        engine.initializeNew(id)
+        assertEquals(TreeWateringResult.WATERED, engine.water(id))
+
+        // Stack Premium fertilizer (1.35x) + 2 Sunlight Dew (+1.1x + 1.1x = 3.55x)
+        assertTrue(engine.fertilize(id, "fertilizer_premium").success)
+        assertTrue(engine.applySunlightDew(id).success)
+        assertTrue(engine.applySunlightDew(id).success)
+        assertEquals(3L, db.inventory[SUNLIGHT_DEW_ID])
+        clock.advanceReal(HOUR_MS)
+        engine.trees()
+        assertEquals(HOUR_MS * 3550L, db.trees[id]!!.growthUnits)
+
+        // Use Growth Elixir 5 times to jump stage 0 -> 1 -> 2 -> 3 -> 4 -> 5 (MATURE)
+        for (expectedStage in 1..4) {
+            assertTrue(engine.applyGrowthElixir(id).success)
+            val t = engine.trees().first()
+            assertEquals(expectedStage, t.status.stageIndex)
+            assertEquals(TreeGrowthState.GROWING, t.status.state)
+        }
+        assertTrue(engine.applyGrowthElixir(id).success)
+        val mature = engine.trees().first()
+        assertEquals(5, mature.status.stageIndex)
+        assertEquals(TreeGrowthState.MATURE, mature.status.state)
+
+        // Refuses once mature
+        assertFalse(engine.applyGrowthElixir(id).success)
+    }
 }

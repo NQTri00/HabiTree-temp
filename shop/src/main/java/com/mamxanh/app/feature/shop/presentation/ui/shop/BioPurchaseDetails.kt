@@ -1,7 +1,16 @@
 package com.mamxanh.app.feature.shop.presentation.ui.shop
 
 import com.mamxanh.shared.model.FertilizerTier
+import com.mamxanh.shared.model.GROWTH_ELIXIR_ID
+import com.mamxanh.shared.model.GROWTH_ELIXIR_PRICE
+import com.mamxanh.shared.model.SUNLIGHT_DEW_HOURS
+import com.mamxanh.shared.model.SUNLIGHT_DEW_ID
+import com.mamxanh.shared.model.SUNLIGHT_DEW_PRICE
 import com.mamxanh.shared.model.WateringCanTier
+import com.mamxanh.shared.model.growthElixirDescription
+import com.mamxanh.shared.model.growthElixirLabel
+import com.mamxanh.shared.model.sunlightDewDescription
+import com.mamxanh.shared.model.sunlightDewLabel
 
 data class BioPurchaseDetails(
     val name: String,
@@ -38,6 +47,24 @@ fun shopPurchaseProduct(id: String): BioPurchaseProduct? {
                     fertilizer.price,
                     hours = fertilizer.hours,
                     rate = (fertilizer.rate / 1000.0).toString(),
+                ),
+            )
+        id == SUNLIGHT_DEW_ID ->
+            BioPurchaseProduct(
+                BioPurchaseDetails(
+                    name = sunlightDewLabel(),
+                    price = SUNLIGHT_DEW_PRICE,
+                    description = sunlightDewDescription(),
+                    hours = SUNLIGHT_DEW_HOURS,
+                    rate = "+1.1",
+                ),
+            )
+        id == GROWTH_ELIXIR_ID ->
+            BioPurchaseProduct(
+                BioPurchaseDetails(
+                    name = growthElixirLabel(),
+                    price = GROWTH_ELIXIR_PRICE,
+                    description = growthElixirDescription(),
                 ),
             )
         else -> null

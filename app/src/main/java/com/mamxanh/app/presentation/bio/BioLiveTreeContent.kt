@@ -12,11 +12,17 @@ import com.mamxanh.app.feature.tree.presentation.ui.detail.TreeScreenState
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHero
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHeroAction
 import com.mamxanh.app.feature.tree.presentation.ui.detail.component.TreeHeroState
+import com.mamxanh.shared.localization.AppLanguage
 import com.mamxanh.shared.localization.AppText
 import com.mamxanh.shared.localization.TextKey
 import com.mamxanh.shared.model.FertilizerTier
+import com.mamxanh.shared.model.GROWTH_ELIXIR_ID
+import com.mamxanh.shared.model.SUNLIGHT_DEW_HOURS
+import com.mamxanh.shared.model.SUNLIGHT_DEW_ID
 import com.mamxanh.shared.model.catalog
 import com.mamxanh.shared.model.gardenCosmetics
+import com.mamxanh.shared.model.growthElixirLabel
+import com.mamxanh.shared.model.sunlightDewLabel
 
 internal fun liveTreeContent(
     ui: BioController,
@@ -62,7 +68,39 @@ internal fun liveTreeContent(
                             tier.hours,
                             it.quantities[tier.itemId] ?: 0,
                         )
-                    },
+                    } +
+                        listOf(
+                            TreeScreenFertilizer(
+                                id = SUNLIGHT_DEW_ID,
+                                name = sunlightDewLabel(),
+                                rate = "+1.1",
+                                hours = SUNLIGHT_DEW_HOURS,
+                                quantity = it.quantities[SUNLIGHT_DEW_ID] ?: 0,
+                                stackable = true,
+                                requiresWater = true,
+                                subtitleOverride =
+                                    if (AppText.language == AppLanguage.English) {
+                                        "+1.1× · ${SUNLIGHT_DEW_HOURS}h · Stackable · Left ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                    } else {
+                                        "+1.1× · $SUNLIGHT_DEW_HOURS giờ · Cộng dồn · Còn ${it.quantities[SUNLIGHT_DEW_ID] ?: 0}"
+                                    },
+                            ),
+                            TreeScreenFertilizer(
+                                id = GROWTH_ELIXIR_ID,
+                                name = growthElixirLabel(),
+                                rate = "+1",
+                                hours = 0,
+                                quantity = it.quantities[GROWTH_ELIXIR_ID] ?: 0,
+                                stackable = true,
+                                requiresWater = false,
+                                subtitleOverride =
+                                    if (AppText.language == AppLanguage.English) {
+                                        "+1 Stage · Instant · Left ${it.quantities[GROWTH_ELIXIR_ID] ?: 0}"
+                                    } else {
+                                        "+1 giai đoạn · Tức thì · Còn ${it.quantities[GROWTH_ELIXIR_ID] ?: 0}"
+                                    },
+                            ),
+                        ),
                 wateredUntil = it.wateredUntil,
                 fertilizerEndsAt = it.fertilizerEndsAt,
                 activeFertilizerLabel = it.activeFertilizerLabel,

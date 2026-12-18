@@ -69,9 +69,14 @@ fun BioPurchaseBody(
         }
         Column(Modifier.weight(1f)) {
             Bt(item.name, size = AppTypography.SIZE_17, bold = true)
-            val price = stringResource(R.string.copy_0_xu_mon_3dd1cb, item.price)
+            BioCoinAmount(
+                amount = item.price,
+                textSize = AppTypography.SIZE_12,
+                iconSize = AppIcons.SIZE_12,
+                textColor = bp.muted,
+                mono = true,
+            )
             val inInventory = stringResource(R.string.copy_trong_tui_0_79a061, stock)
-            Bt(price, size = AppTypography.SIZE_12, tint = bp.muted)
             Bt(inInventory, size = AppTypography.SIZE_12, tint = bp.muted)
         }
     }
@@ -108,8 +113,8 @@ fun BioPurchaseBody(
     }
     BioMetrics(
         listOf(
-            stringResource(R.string.copy_tong_13fdba) to total.toString(),
-            stringResource(R.string.copy_vi_39a29f) to coins.toString(),
+            stringResource(R.string.copy_tong_13fdba) to formatCompactCoins(total),
+            stringResource(R.string.copy_vi_39a29f) to formatCompactCoins(coins),
             (
                 if (coins <
                     total
@@ -119,7 +124,7 @@ fun BioPurchaseBody(
                     stringResource(R.string.copy_con_lai_b3edb1)
                 }
             ) to
-                kotlin.math.abs(coins - total).toString(),
+                formatCompactCoins(kotlin.math.abs(coins - total)),
         ),
         compact = true,
     )

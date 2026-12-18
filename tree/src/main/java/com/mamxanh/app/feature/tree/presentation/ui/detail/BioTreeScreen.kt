@@ -144,7 +144,9 @@ fun BioTreeScreen(
                                 Column(Modifier.weight(1f)) {
                                     Bt(p.name, size = AppTypography.SIZE_12, semi = true)
                                     Bt(
-                                        stringResource(R.string.copy_0_1_gio_con_2_52cf45, p.rate, p.hours, p.quantity),
+                                        p.subtitleOverride.ifBlank {
+                                            stringResource(R.string.copy_0_1_gio_con_2_52cf45, p.rate, p.hours, p.quantity)
+                                        },
                                         size = AppTypography.SIZE_11,
                                         tint = bp.muted,
                                     )

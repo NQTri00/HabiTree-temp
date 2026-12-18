@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val SHOP_ITEM_BITMAP_CACHE_CAPACITY = 16
+private const val SHOP_ITEM_BITMAP_CACHE_CAPACITY = 24
 
 private val shopItemBitmapCache = LruCache<String, ImageBitmap>(SHOP_ITEM_BITMAP_CACHE_CAPACITY)
 
@@ -34,6 +34,13 @@ private val SHOP_ITEM_IDS =
         "fertilizer",
         "fertilizer_rich",
         "fertilizer_premium",
+        "growth_elixir",
+        "sunlight_dew",
+        "coin_pack_ads",
+        "coin_pack_1",
+        "coin_pack_2",
+        "coin_pack_3",
+        "coin_pack_4",
     )
 
 /**

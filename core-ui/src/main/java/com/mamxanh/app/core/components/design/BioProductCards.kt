@@ -141,36 +141,39 @@ fun BioProductCard(
                 line = AppTypography.LINE_HEIGHT_15_4,
             )
         } else {
-            Bt(
-                if (inventory) {
-                    if (item.permanent) {
-                        if (equippedCan ==
-                            id
-                        ) {
+            val statusLabel =
+                when {
+                    inventory && item.permanent ->
+                        if (equippedCan == id) {
                             stringResource(R.string.copy_dang_dung_275ca2)
                         } else {
                             stringResource(R.string.copy_trang_bi_9e8e12)
                         }
-                    } else {
-                        "×$quantity"
-                    }
-                } else if (item.permanent &&
-                    quantity > 0
-                ) {
-                    if (equippedCan ==
-                        id
-                    ) {
-                        stringResource(R.string.copy_dang_dung_275ca2)
-                    } else {
-                        stringResource(R.string.copy_da_so_huu_822625)
-                    }
-                } else {
-                    stringResource(R.string.copy_0_xu_251e68, item.price)
-                },
-                size = AppTypography.SIZE_13,
-                tint = bp.deep,
-                line = AppTypography.PRODUCT_PRICE_LINE_HEIGHT,
-            )
+                    inventory -> "×$quantity"
+                    item.permanent && quantity > 0 ->
+                        if (equippedCan == id) {
+                            stringResource(R.string.copy_dang_dung_275ca2)
+                        } else {
+                            stringResource(R.string.copy_da_so_huu_822625)
+                        }
+                    else -> null
+                }
+            if (statusLabel != null) {
+                Bt(
+                    statusLabel,
+                    size = AppTypography.SIZE_13,
+                    tint = bp.deep,
+                    line = AppTypography.PRODUCT_PRICE_LINE_HEIGHT,
+                )
+            } else {
+                BioCoinAmount(
+                    amount = item.price,
+                    textSize = AppTypography.SIZE_13,
+                    iconSize = AppIcons.SIZE_14,
+                    textColor = bp.deep,
+                    mono = true,
+                )
+            }
             if (seed &&
                 !inventory
             ) {
@@ -215,18 +218,27 @@ fun BioAccessoryCard(
         )
         Spacer(Modifier.height(AppDimensions.Dp10))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Bt(
-                if (equipped) {
-                    stringResource(R.string.copy_dang_dung_275ca2)
-                } else if (owned) {
-                    stringResource(R.string.copy_da_so_huu_822625)
-                } else {
-                    stringResource(R.string.copy_0_xu_251e68, price)
-                },
-                Modifier.weight(1f),
-                size = AppTypography.SIZE_13,
-                tint = bp.deep,
-            )
+            if (equipped || owned) {
+                Bt(
+                    if (equipped) {
+                        stringResource(R.string.copy_dang_dung_275ca2)
+                    } else {
+                        stringResource(R.string.copy_da_so_huu_822625)
+                    },
+                    Modifier.weight(1f),
+                    size = AppTypography.SIZE_13,
+                    tint = bp.deep,
+                )
+            } else {
+                BioCoinAmount(
+                    amount = price,
+                    modifier = Modifier.weight(1f),
+                    textSize = AppTypography.SIZE_13,
+                    iconSize = AppIcons.SIZE_14,
+                    textColor = bp.deep,
+                    mono = true,
+                )
+            }
             Box(
                 Modifier.size(AppDimensions.Dp27).border(AppDimensions.Dp1, bp.line, RoundedCornerShape(AppDimensions.Dp8)),
                 contentAlignment = Alignment.Center,

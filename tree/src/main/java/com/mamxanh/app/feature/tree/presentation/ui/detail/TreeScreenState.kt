@@ -6,6 +6,9 @@ data class TreeScreenFertilizer(
     val rate: String,
     val hours: Int,
     val quantity: Int,
+    val stackable: Boolean = false,
+    val requiresWater: Boolean = true,
+    val subtitleOverride: String = "",
 )
 
 data class TreeScreenState(
@@ -29,6 +32,11 @@ data class TreeScreenState(
 ) {
     val canWater: Boolean get() = !watered && growth != "dead"
 
-    fun canApplyFertilizer(fertilizer: TreeScreenFertilizer): Boolean =
-        canFertilize && fertilizer.quantity > 0 && growth == "growing" && !busy
+    fun canApplyFertilizer(fertilizer: TreeScreenFertilizer): Boolean {
+        if (fertilizer.quantity <= 0 || growth != "growing" || busy) return false
+        if (fertilizer.stackable) {
+            return !fertilizer.requiresWater || watered
+        }
+        return canFertilize
+    }
 }

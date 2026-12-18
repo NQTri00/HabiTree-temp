@@ -39,7 +39,7 @@ object AppText {
     private val placeholder = Regex("\\{(\\d+)\\}")
 
     /** One app language per process; Android applies configuration recreation when changed. */
-    var language: AppLanguage = AppLanguage.Vietnamese
+    var language: AppLanguage = AppLanguage.English
 
     /** Translate a saved default species name, never an arbitrary custom nickname. */
     fun plantName(

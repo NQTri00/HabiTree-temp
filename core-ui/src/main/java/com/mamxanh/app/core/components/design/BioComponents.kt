@@ -24,6 +24,7 @@ import com.mamxanh.core.ui.R
     onBack: () -> Unit,
     onMore: () -> Unit,
     showWallet: Boolean = true,
+    onOpenCoinStore: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val configuration = LocalConfiguration.current
@@ -64,7 +65,7 @@ import com.mamxanh.core.ui.R
                 Bt(title, Modifier.weight(1f), size = AppTypography.SIZE_15, semi = true, maxLines = 1)
             }
             if (showWallet) {
-                Row(
+                val walletModifier =
                     Modifier
                         .heightIn(min = AppDimensions.Dp36)
                         .background(
@@ -74,12 +75,30 @@ import com.mamxanh.core.ui.R
                             AppDimensions.Dp1,
                             AppColors.SwatchFFD8D0BD,
                             RoundedCornerShape(AppDimensions.Dp30),
-                        ).padding(horizontal = AppDimensions.Dp10, vertical = AppDimensions.Dp7),
+                        ).let { base ->
+                            if (onOpenCoinStore != null) {
+                                base.clickable(onClick = onOpenCoinStore)
+                            } else {
+                                base
+                            }
+                        }.padding(start = AppDimensions.Dp10, end = AppDimensions.Dp6, top = AppDimensions.Dp5, bottom = AppDimensions.Dp5)
+                Row(
+                    walletModifier,
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp5),
                 ) {
                     Bi("coin", size = AppIcons.SIZE_15, tint = AppColors.SwatchFF765F27)
-                    Bt(coins.toString(), size = AppTypography.SIZE_12, mono = true)
+                    Bt(formatCompactCoins(coins), size = AppTypography.SIZE_12, mono = true)
+                    if (onOpenCoinStore != null) {
+                        Box(
+                            Modifier
+                                .size(AppDimensions.Dp22)
+                                .background(bp.deep, RoundedCornerShape(50)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Bi("plus", size = AppIcons.SIZE_12, tint = AppColors.White)
+                        }
+                    }
                 }
             }
             if (trailing != null) trailing()

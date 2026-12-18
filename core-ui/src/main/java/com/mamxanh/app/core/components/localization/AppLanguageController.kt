@@ -42,13 +42,7 @@ object AppLanguageController {
         val prefs = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val saved = prefs.getString(SELECTED_LANGUAGE, null)
         if (!saved.isNullOrBlank()) return AppLanguage.fromTag(saved)
-        val systemChoice =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                context.getSystemService(LocaleManager::class.java)?.applicationLocales?.let { if (it.isEmpty) null else it[0].language }
-            } else {
-                null
-            }
-        return AppLanguage.fromTag(systemChoice ?: AppLanguage.Vietnamese.tag)
+        return AppLanguage.English
     }
 
     fun initialize(context: Context) {

@@ -21,6 +21,7 @@ data class TreeSimulation(
     val state: TreeGrowthState = TreeGrowthState.GROWING,
     val maturedAt: Long = 0,
     val deathAt: Long = 0,
+    val boosterEndsAt: List<Long> = emptyList(),
 )
 
 data class DailyTreeGrowth(
@@ -59,19 +60,23 @@ fun simulateTree(
         matureIfReady()
         val wet = s.at < s.wateredUntil
         val tier = FertilizerTier.fromId(s.fertilizerId)
+        val activeBoosters = s.boosterEndsAt.count { it > s.at }
+        val baseRate =
+            if (tier != null && s.at < s.fertilizerEndsAt) {
+                tier.rate.toLong()
+            } else {
+                1000L
+            }
         val rate =
             if (wet && s.state == TreeGrowthState.GROWING && s.dayUnits < GROWTH_DAY_UNITS) {
-                if (tier != null && s.at < s.fertilizerEndsAt) {
-                    tier.rate.toLong()
-                } else {
-                    1000L
-                }
+                baseRate + activeBoosters * SUNLIGHT_DEW_RATE_ADD
             } else {
                 0L
             }
         var end = minOf(now, treeMidnightAfter(s.at, s.zone))
         if (wet)end = minOf(end, s.wateredUntil)
         if (s.fertilizerEndsAt > s.at)end = minOf(end, s.fertilizerEndsAt)
+        s.boosterEndsAt.filter { it > s.at }.minOrNull()?.let { end = minOf(end, it) }
         if (s.state == TreeGrowthState.GROWING && ageFloor > s.at)end = minOf(end, ageFloor)
         if (!wet)end = minOf(end, s.at + (30 * DAY_MS - s.neglectMillis).coerceAtLeast(0))
         if (rate > 0) {
@@ -95,6 +100,7 @@ fun simulateTree(
                 dayUnits = dayUnits,
                 creditedDays = s.creditedDays + credit,
                 neglectMillis = if (wet)s.neglectMillis else minOf(30 * DAY_MS, s.neglectMillis + elapsed),
+                boosterEndsAt = s.boosterEndsAt.filter { it > end },
             )
         if (added > 0)days[date] = DailyTreeGrowth(date, s.dayUnits, s.dayUnits >= GROWTH_DAY_UNITS)
         if (s.neglectMillis >= 30 * DAY_MS) {
@@ -154,5 +160,7 @@ fun treeStatus(
         if (freeStarter) 0 else plantSaleValue(p.seedPrice, index + 1),
         s.at,
         if (mature || s.state == TreeGrowthState.DEAD)0 else ((thresholds[index + 1] - s.growthUnits).coerceAtLeast(0) + 999) / 1000,
+        s.boosterEndsAt.count { it > s.at },
+        s.boosterEndsAt.filter { it > s.at }.maxOrNull() ?: 0L,
     )
 }

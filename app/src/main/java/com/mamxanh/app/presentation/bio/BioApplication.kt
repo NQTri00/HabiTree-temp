@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.*
 import com.mamxanh.app.BuildConfig
 import com.mamxanh.app.core.components.design.*
 import com.mamxanh.app.core.components.localization.AppLanguageController
+import com.mamxanh.app.feature.shop.presentation.ui.shop.CoinStoreScreen
 import com.mamxanh.app.core.presentation.navigation.HabiTreeRouteRegistry
 import com.mamxanh.app.di.previewRouteRegistry
 import com.mamxanh.shared.localization.AppLanguage
@@ -139,7 +140,24 @@ import com.mamxanh.shared.localization.TextKey
                     actionDockVisible = actionDockVisible,
                     refreshWorld = refreshWorld,
                 ) {
-                    val screenSemantics = if (ui.modal.isBlank()) Modifier else Modifier.clearAndSetSemantics { }
+                    var coinStoreOpen by remember { mutableStateOf(false) }
+                    val headerCoins =
+                        if (!world.native || !world.loading) {
+                            world.coins
+                        } else {
+                            liveHome
+                                ?.state
+                                ?.takeUnless { it.isLoading }
+                                ?.dashboard
+                                ?.coins
+                                ?: liveShop
+                                    ?.state
+                                    ?.takeUnless { it.isLoading }
+                                    ?.wallet
+                                    ?.coins
+                                ?: world.coins
+                        }
+                    val screenSemantics = if (ui.modal.isBlank() && !coinStoreOpen) Modifier else Modifier.clearAndSetSemantics { }
                     Column(Modifier.fillMaxSize().then(screenSemantics)) {
                         val title =
                             if (ui.route ==
@@ -153,22 +171,6 @@ import com.mamxanh.shared.localization.TextKey
                             } else {
                                 bioRoutes[ui.route]
                                     ?: AppText.text(TextKey.CopyMamXanh7d3324)
-                            }
-                        val headerCoins =
-                            if (!world.native || !world.loading) {
-                                world.coins
-                            } else {
-                                liveHome
-                                    ?.state
-                                    ?.takeUnless { it.isLoading }
-                                    ?.dashboard
-                                    ?.coins
-                                    ?: liveShop
-                                        ?.state
-                                        ?.takeUnless { it.isLoading }
-                                        ?.wallet
-                                        ?.coins
-                                    ?: world.coins
                             }
                         val headerContext = LocalContext.current
                         val onboardTrailing: (@Composable () -> Unit)? =
@@ -219,6 +221,7 @@ import com.mamxanh.shared.localization.TextKey
                             { ui.back() },
                             { ui.go("more") },
                             showWallet = ui.route != "onboard",
+                            onOpenCoinStore = if (ui.route != "onboard") ({ coinStoreOpen = true }) else null,
                             trailing = onboardTrailing,
                         )
                         if (ui.busy)LinearProgressIndicator(Modifier.fillMaxWidth(), color = bp.deep, trackColor = bp.soft)
@@ -276,6 +279,15 @@ import com.mamxanh.shared.localization.TextKey
                     if (ui.modal.isNotBlank()) {
                         CompositionLocalProvider(LocalBioButtonSize provides AppTypography.SIZE_13) {
                             BioModal(world, ui, livePlanting, liveShop, liveHome, activeFocus = liveFocus)
+                        }
+                    }
+                    if (coinStoreOpen) {
+                        CoinStoreScreen(
+                            coins = headerCoins,
+                            onClose = { coinStoreOpen = false },
+                        )
+                        if (!inspection) {
+                            BackHandler(enabled = true) { coinStoreOpen = false }
                         }
                     }
                 }

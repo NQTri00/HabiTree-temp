@@ -572,6 +572,42 @@ data class CareProduct(
     val permanent: Boolean,
 )
 
+const val GROWTH_ELIXIR_ID = "growth_elixir"
+const val GROWTH_ELIXIR_PRICE = 1200
+const val SUNLIGHT_DEW_ID = "sunlight_dew"
+const val SUNLIGHT_DEW_PRICE = 600
+const val SUNLIGHT_DEW_RATE_ADD = 1100L
+const val SUNLIGHT_DEW_HOURS = 6
+const val SUNLIGHT_DEW_DAILY_ADS_MAX = 3
+
+fun growthElixirLabel(): String =
+    if (com.mamxanh.shared.localization.AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+        "Growth Elixir"
+    } else {
+        "Tinh chất lớn nhanh"
+    }
+
+fun growthElixirDescription(): String =
+    if (com.mamxanh.shared.localization.AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+        "Instantly advances a growing plant by 1 full stage. Reusable until max stage."
+    } else {
+        "Giúp cây đang lớn nhảy ngay 1 giai đoạn. Dùng nhiều lần đến khi trưởng thành."
+    }
+
+fun sunlightDewLabel(): String =
+    if (com.mamxanh.shared.localization.AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+        "Sunlight Dew"
+    } else {
+        "Sương nắng mai"
+    }
+
+fun sunlightDewDescription(): String =
+    if (com.mamxanh.shared.localization.AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+        "Adds +1.1× growth speed for $SUNLIGHT_DEW_HOURS hours while watered. Stackable with fertilizer and itself."
+    } else {
+        "Cộng thêm +1.1× tốc độ lớn trong $SUNLIGHT_DEW_HOURS giờ khi cây đã tưới. Có thể cộng dồn nhiều lần."
+    }
+
 val careProducts get() =
     WateringCanTier.entries.map {
         CareProduct(
@@ -590,7 +626,23 @@ val careProducts get() =
                 AppText.text(TextKey.CopyTangToc0Trong1GioKhiCayDuocTuoiMoiCayDunF78504, it.rate / 1000.0, it.hours),
                 false,
             )
-        }
+        } +
+        listOf(
+            CareProduct(
+                SUNLIGHT_DEW_ID,
+                sunlightDewLabel(),
+                SUNLIGHT_DEW_PRICE,
+                sunlightDewDescription(),
+                false,
+            ),
+            CareProduct(
+                GROWTH_ELIXIR_ID,
+                growthElixirLabel(),
+                GROWTH_ELIXIR_PRICE,
+                growthElixirDescription(),
+                false,
+            ),
+        )
 
 /** Safe presentation model: deliberately contains no numeric neglect/death progress. */
 data class TreeStatus(
@@ -612,6 +664,8 @@ data class TreeStatus(
     val salePrice: Int = 0,
     val sampledAt: Long = 0,
     val nextStageActiveMillis: Long = 0,
+    val activeBoosterCount: Int = 0,
+    val boosterEndsAt: Long = 0,
 ) {
     val alive get() = state != TreeGrowthState.DEAD
     val waterActive get() = wateredUntil > sampledAt && alive

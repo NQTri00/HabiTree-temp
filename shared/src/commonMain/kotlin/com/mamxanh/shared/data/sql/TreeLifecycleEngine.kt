@@ -132,6 +132,8 @@ class TreeLifecycleEngine(
             (s.growthUnits * 120 / profile.finalUnits).toInt(),
             id,
         )
+        val activeBoosters = s.boosterEndsAt.filter { it > s.at }
+        put("boosters_$id", activeBoosters.joinToString(","))
     }
 
     private fun load(row: GameSqlRow): Record {
@@ -156,6 +158,11 @@ class TreeLifecycleEngine(
                     maturedAt = if (progress == 120)now else 0,
                 )
             } else {
+                val savedBoosters =
+                    meta("boosters_$id", "")
+                        .split(",")
+                        .mapNotNull { it.trim().toLongOrNull() }
+                        .filter { it > 0L }
                 TreeSimulation(
                     row.long(6),
                     row.string(7),
@@ -173,6 +180,7 @@ class TreeLifecycleEngine(
                     TreeGrowthState.valueOf(row.string(19)),
                     row.long(20),
                     row.long(21),
+                    savedBoosters,
                 )
             }
         val result = simulateTree(input, profile, now)
@@ -353,6 +361,80 @@ class TreeLifecycleEngine(
             )
             event(id, "FERTILIZE:${tier.itemId}", -1, 0)
             ActionResult(true, AppText.text(TextKey.CopyDaDung01Trong2GioKhiDuocTuoi8de41c, tier.label, tier.rate / 1000.0, tier.hours))
+        }
+
+    fun applyGrowthElixir(id: Long): ActionResult =
+        db.transaction {
+            val r = get(id) ?: return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongTimThayCay2ef08e))
+            val sample = sampleClock()
+            val now = sample.trustedNow
+            if (sample.tampered || now < r.sim.at) return@transaction ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheBonPhanDf5146))
+            if (r.sim.state != TreeGrowthState.GROWING) {
+                return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongDungPhanChoCayTruongThanhHoacKhoHeoC74b0f))
+            }
+            val stock = number("SELECT quantity FROM inventory WHERE item=?", GROWTH_ELIXIR_ID)
+            if (stock < 1) return@transaction ActionResult(false, AppText.text(TextKey.CopyDaHet0Af2b3b, growthElixirLabel()))
+            val profile = lifecycleProfile(r.species)
+            val thresholds = profile.stageThresholds
+            val currentIndex = thresholds.indexOfLast { it <= r.sim.growthUnits }.coerceAtLeast(0)
+            val nextIndex = (currentIndex + 1).coerceAtMost(thresholds.lastIndex)
+            val reachesMax = nextIndex >= thresholds.lastIndex
+            val nextUnits = if (reachesMax) profile.finalUnits else thresholds[nextIndex]
+            val minDays = if (reachesMax) profile.requiredGrowthDays else (nextUnits / GROWTH_DAY_UNITS).toInt()
+            val updated =
+                if (reachesMax) {
+                    r.sim.copy(
+                        growthUnits = profile.finalUnits,
+                        creditedDays = maxOf(r.sim.creditedDays, profile.requiredGrowthDays),
+                        state = TreeGrowthState.MATURE,
+                        maturedAt = now,
+                    )
+                } else {
+                    r.sim.copy(
+                        growthUnits = nextUnits,
+                        creditedDays = maxOf(r.sim.creditedDays, minDays),
+                    )
+                }
+            exec("UPDATE inventory SET quantity=quantity-1 WHERE item=?", GROWTH_ELIXIR_ID)
+            save(id, updated, profile)
+            event(id, "ELIXIR", -1, 1)
+            ActionResult(
+                true,
+                if (AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+                    "${growthElixirLabel()} advanced the plant by 1 stage."
+                } else {
+                    "${growthElixirLabel()} đã giúp cây tăng thêm 1 giai đoạn."
+                },
+            )
+        }
+
+    fun applySunlightDew(id: Long): ActionResult =
+        db.transaction {
+            val r = get(id) ?: return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongTimThayCay2ef08e))
+            val sample = sampleClock()
+            val now = sample.trustedNow
+            if (sample.tampered || now < r.sim.at) return@transaction ActionResult(false, AppText.text(TextKey.CopyDongHoDaLuiChuaTheBonPhanDf5146))
+            if (r.sim.state != TreeGrowthState.GROWING) {
+                return@transaction ActionResult(false, AppText.text(TextKey.CopyKhongDungPhanChoCayTruongThanhHoacKhoHeoC74b0f))
+            }
+            if (r.sim.wateredUntil <= now) {
+                return@transaction ActionResult(false, AppText.text(TextKey.CopyHayTuoiCayTruocKhiBonPhan26bd2d))
+            }
+            val stock = number("SELECT quantity FROM inventory WHERE item=?", SUNLIGHT_DEW_ID)
+            if (stock < 1) return@transaction ActionResult(false, AppText.text(TextKey.CopyDaHet0Af2b3b, sunlightDewLabel()))
+            val activeBoosters = r.sim.boosterEndsAt.filter { it > now } + (now + SUNLIGHT_DEW_HOURS * HOUR_MS)
+            exec("UPDATE inventory SET quantity=quantity-1 WHERE item=?", SUNLIGHT_DEW_ID)
+            save(id, r.sim.copy(boosterEndsAt = activeBoosters), lifecycleProfile(r.species))
+            event(id, "SUNLIGHT_DEW", -1, 0)
+            val stacks = activeBoosters.size
+            ActionResult(
+                true,
+                if (AppText.language == com.mamxanh.shared.localization.AppLanguage.English) {
+                    "${sunlightDewLabel()} active (+1.1× · $stacks stack${if (stacks > 1) "s" else ""})."
+                } else {
+                    "Đã dùng ${sunlightDewLabel()} (+1.1× · $stacks tầng cộng dồn)."
+                },
+            )
         }
 
     fun saleQuote(id: Long): ActionResult =

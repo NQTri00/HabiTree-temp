@@ -1,14 +1,37 @@
 package com.mamxanh.app.feature.shop.presentation.ui.shop
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.mamxanh.app.core.components.design.AppColors
+import com.mamxanh.app.core.components.design.AppDimensions
+import com.mamxanh.app.core.components.design.AppIcons
+import com.mamxanh.app.core.components.design.AppOpacity
+import com.mamxanh.app.core.components.design.AppRadii
+import com.mamxanh.app.core.components.design.AppTypography
+import com.mamxanh.app.core.components.design.Bi
 import com.mamxanh.app.core.components.design.BioButton
+import com.mamxanh.app.core.components.design.Bt
+import com.mamxanh.app.core.components.design.bp
 import com.mamxanh.app.core.components.design.syncBioPreviewLanguage
 import com.mamxanh.core.ui.R
+import com.mamxanh.shared.localization.AppLanguage
+import com.mamxanh.shared.localization.AppText
+import com.mamxanh.shared.model.SUNLIGHT_DEW_DAILY_ADS_MAX
+import com.mamxanh.shared.model.SUNLIGHT_DEW_ID
 
 @Composable
 fun RowScope.ShopCheckoutActions(
@@ -24,6 +47,9 @@ fun RowScope.ShopCheckoutActions(
     canSubmit: Boolean,
     dismiss: () -> Unit,
     confirmCheckout: ((ShopPendingAction) -> Unit)?,
+    adRemaining: Int = SUNLIGHT_DEW_DAILY_ADS_MAX,
+    adMax: Int = SUNLIGHT_DEW_DAILY_ADS_MAX,
+    onWatchAd: () -> Unit = {},
 ) {
     if (seed) {
         val buyAndPlantLabel =
@@ -58,13 +84,33 @@ fun RowScope.ShopCheckoutActions(
         return
     }
 
-    BioButton(
-        stringResource(if (permanent && !owned) R.string.copy_de_sau_9be0a7 else R.string.copy_huy_74fcd3),
-        dismiss,
-        Modifier.weight(1f),
-        secondary = true,
-        enabled = canDismiss,
-    )
+    val supportsWatchAd = id == SUNLIGHT_DEW_ID
+    if (supportsWatchAd) {
+        val adAvailable = adRemaining > 0
+        val adLabel =
+            if (AppText.language == AppLanguage.English) {
+                "Watch Ads ($adRemaining/$adMax)"
+            } else {
+                "Xem QC ($adRemaining/$adMax)"
+            }
+        val shape = RoundedCornerShape(AppRadii.VALUE_15)
+        Row(
+            Modifier
+                .weight(1f)
+                .heightIn(min = AppDimensions.Dp44)
+                .alpha(if (adAvailable) AppOpacity.VALUE_1 else AppOpacity.VALUE_45)
+                .clip(shape)
+                .background(if (adAvailable) AppColors.White else bp.soft, shape)
+                .border(AppDimensions.Dp1, bp.line, shape)
+                .clickable(enabled = adAvailable, onClick = onWatchAd)
+                .padding(horizontal = AppDimensions.Dp10, vertical = AppDimensions.Dp10),
+            horizontalArrangement = Arrangement.spacedBy(AppDimensions.Dp6, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Bi("play", size = AppIcons.SIZE_14, tint = bp.deep)
+            Bt(adLabel, size = AppTypography.SIZE_12, semi = true, tint = bp.deep, maxLines = 1)
+        }
+    }
     val equipped = permanent && owned && equippedCan == id
     val label =
         when {

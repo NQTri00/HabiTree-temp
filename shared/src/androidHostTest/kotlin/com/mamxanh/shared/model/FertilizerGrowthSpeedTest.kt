@@ -181,4 +181,33 @@ class FertilizerGrowthSpeedTest {
         val status4h = treeStatus(at4h, profile, freeStarter = false)
         assertEquals(true, status4h.canFertilize)
     }
+
+    @Test
+    fun sunlightDewStacksAdditivelyWithPremiumFertilizerAndReducesGrowthTime() {
+        val profile = lifecycleProfile("snake")
+        val dayStart = 1_700_006_400_000L
+        val dewEnd = dayStart + SUNLIGHT_DEW_HOURS * HOUR_MS
+        val stacked =
+            TreeSimulation(
+                plantedAt = dayStart,
+                zone = "UTC",
+                at = dayStart,
+                day = "2023-11-15",
+                wateredUntil = dayStart + 12 * HOUR_MS,
+                lastWateredAt = dayStart,
+                fertilizerId = FertilizerTier.PREMIUM.itemId, // 1.35x (1350)
+                fertilizerEndsAt = dayStart + FertilizerTier.PREMIUM.hours * HOUR_MS,
+                lastFertilizedAt = dayStart,
+                boosterEndsAt = listOf(dewEnd, dewEnd), // +1.1x (+1100) + 1.1x (+1100) => 3.55x (3550)
+            )
+
+        // Over 1 hour: rate = 1350 + 1100 + 1100 = 3550 (3.55x normal speed!)
+        val after1h = simulateTree(stacked, profile, dayStart + HOUR_MS).value
+        assertEquals(HOUR_MS * 3550L, after1h.growthUnits)
+
+        // Reaches full 8h daily cap (GROWTH_DAY_UNITS) in 8 / 3.55 = ~2.254h (< 2h 16m)!
+        val after2h16m = simulateTree(stacked, profile, dayStart + 2 * HOUR_MS + 16 * 60_000L).value
+        assertEquals(GROWTH_DAY_UNITS, after2h16m.growthUnits)
+        assertEquals(1, after2h16m.creditedDays)
+    }
 }

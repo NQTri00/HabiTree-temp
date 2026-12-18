@@ -98,7 +98,11 @@ class SqlGameDatabase(
     override fun applyFertilizer(
         treeId: Long,
         tierId: String,
-    ) = life.fertilize(treeId, tierId)
+    ) = when (tierId) {
+        GROWTH_ELIXIR_ID -> life.applyGrowthElixir(treeId)
+        SUNLIGHT_DEW_ID -> life.applySunlightDew(treeId)
+        else -> life.fertilize(treeId, tierId)
+    }
 
     override fun equipCan(id: String) = life.equip(id)
 

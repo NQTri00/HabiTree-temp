@@ -22,4 +22,4 @@
 - [x] **2.2** Run `:shared:testAndroidHostTest :app:testDebugUnitTest --no-daemon`, delete stale APKs, build `:app:assembleDebug :app:assembleFullAccess --no-daemon`, verify `zipalign -c 4` and `apksigner verify`. *(5/5 `FertilizerGrowthSpeedTest`, 5/5 `AntiClockCheatTest`, `:app:testDebugUnitTest` passed; `app-debug.apk` 54.80 MB & `app-fullAccess.apk` 54.79 MB, `zipalign=0`, `apksigner=0`.)*
 
 ### Task 3: Commit, Push & Publish Release
-- [ ] **3.1** Commit, push on `y-tuong/quangtri`, publish GitHub release with both APKs, delete superseded release `android-soil-baseline-3c6456d3` + tag, confirm `REMAINING_COUNT=1`.
+- [x] **3.1** Commit, push on `y-tuong/quangtri`, publish GitHub release with both APKs, delete superseded release `android-soil-baseline-3c6456d3` + tag, confirm `REMAINING_COUNT=1`. *(Commit `ac4afc48`, release `android-fertilizer-reuse-ac4afc48`, `NEW_ASSETS_COUNT=2`, `REMAINING_COUNT=1`.)*
