@@ -146,7 +146,7 @@ fun treeStatus(
         s.lastWateredAt,
         s.fertilizerId,
         s.fertilizerEndsAt,
-        if (s.lastFertilizedAt > 0)s.lastFertilizedAt + DAY_MS else 0,
+        s.fertilizerEndsAt,
         cue,
         s.plantedAt,
         s.maturedAt,

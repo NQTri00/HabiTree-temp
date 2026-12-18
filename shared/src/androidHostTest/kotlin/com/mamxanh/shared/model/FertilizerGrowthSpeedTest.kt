@@ -153,4 +153,32 @@ class FertilizerGrowthSpeedTest {
         val prem5m = simulateTree(prem, profile, dayStart + 300_000L).value
         assertEquals(TreeGrowthState.MATURE, prem5m.state)
     }
+
+    @Test
+    fun fertilizerIsReusableOnceActiveDurationExpiresWithout24hCooldown() {
+        val profile = lifecycleProfile("snake")
+        val dayStart = 1_700_006_400_000L
+        val fertilized =
+            TreeSimulation(
+                plantedAt = dayStart,
+                zone = "UTC",
+                at = dayStart,
+                day = "2023-11-15",
+                wateredUntil = dayStart + 12 * HOUR_MS,
+                lastWateredAt = dayStart,
+                fertilizerId = FertilizerTier.BASIC.itemId,
+                fertilizerEndsAt = dayStart + FertilizerTier.BASIC.hours * HOUR_MS, // +4h
+                lastFertilizedAt = dayStart,
+            )
+
+        // At +3h (active duration still running): cannot fertilize yet
+        val at3h = simulateTree(fertilized, profile, dayStart + 3 * HOUR_MS).value
+        val status3h = treeStatus(at3h, profile, freeStarter = false)
+        assertEquals(false, status3h.canFertilize)
+
+        // At +4h (active duration expired, well before 24h): immediately reusable!
+        val at4h = simulateTree(fertilized, profile, dayStart + 4 * HOUR_MS).value
+        val status4h = treeStatus(at4h, profile, freeStarter = false)
+        assertEquals(true, status4h.canFertilize)
+    }
 }

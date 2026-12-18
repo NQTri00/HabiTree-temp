@@ -1745,8 +1745,8 @@ copy_tuoi_trong_0_gio_dung_lau_dai_7c36d5:
   source: app/src/main/java/com/mamxanh/app/presentation/bio/BioModal.kt
 copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259:
   order: 293
-  vi: '{rate}× trong {hours} giờ. Dùng khi cây đã tưới, một lần mỗi 24 giờ.'
-  en: '{rate}× for {hours} hours. Use on a watered tree, once every 24 hours.'
+  vi: '{rate}× trong {hours} giờ. Dùng khi cây đã tưới, không cộng dồn.'
+  en: '{rate}× for {hours} hours. Use on a watered tree; does not stack.'
   placeholders:
     rate: string
     hours: integer
@@ -3715,8 +3715,8 @@ copy_tuoi_giup_cay_phat_trien_trong_0_gio_dung_cu_dung_la_42bc3f:
   source: shared/src/commonMain/kotlin/com/mamxanh/shared/model/TreeLifecycle.kt
 copy_tang_toc_0_trong_1_gio_khi_cay_duoc_tuoi_moi_cay_dun_f78504:
   order: 908
-  vi: Tăng tốc {multiplier}× trong {hours} giờ khi cây được tưới. Mỗi cây dùng một lần trong 24 giờ.
-  en: '{multiplier}× growth for {hours} hours on a watered tree. Use once per tree every 24 hours.'
+  vi: Tăng tốc {multiplier}× trong {hours} giờ khi cây được tưới. Dùng lại ngay khi hết thời gian tác dụng.
+  en: '{multiplier}× growth for {hours} hours on a watered tree. Reusable once the active duration ends.'
   placeholders:
     multiplier: string
     hours: integer

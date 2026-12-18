@@ -300,7 +300,7 @@
     <string name="copy_0_xu_mon_3dd1cb">%1$d xu/món</string>
     <string name="copy_trong_tui_0_79a061">Trong túi: %1$d</string>
     <string name="copy_tuoi_trong_0_gio_dung_lau_dai_7c36d5">Tưới trong %1$d giờ. Dùng lâu dài.</string>
-    <string name="copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259">%1$s× trong %2$d giờ. Dùng khi cây đã tưới, một lần mỗi 24 giờ.</string>
+    <string name="copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259">%1$s× trong %2$d giờ. Dùng khi cây đã tưới, không cộng dồn.</string>
     <string name="copy_0_giai_doan_26f2b4">%1$s · %2$d giai đoạn</string>
     <string name="copy_tong_13fdba" formatted="false">Tổng</string>
     <string name="copy_vi_39a29f" formatted="false">Ví</string>
@@ -927,7 +927,7 @@
     <string name="copy_phan_giau_duong_4c481b" formatted="false">Phân giàu dưỡng</string>
     <string name="copy_phan_cao_cap_7d6d08" formatted="false">Phân cao cấp</string>
     <string name="copy_tuoi_giup_cay_phat_trien_trong_0_gio_dung_cu_dung_la_42bc3f">Tưới giúp cây phát triển trong %1$d giờ. Dụng cụ dùng lâu dài.</string>
-    <string name="copy_tang_toc_0_trong_1_gio_khi_cay_duoc_tuoi_moi_cay_dun_f78504">Tăng tốc %1$s× trong %2$d giờ khi cây được tưới. Mỗi cây dùng một lần trong 24 giờ.</string>
+    <string name="copy_tang_toc_0_trong_1_gio_khi_cay_duoc_tuoi_moi_cay_dun_f78504">Tăng tốc %1$s× trong %2$d giờ khi cây được tưới. Dùng lại ngay khi hết thời gian tác dụng.</string>
     <string name="copy_giai_doan_0_1_c0a0f8">Giai đoạn %1$d/%2$d</string>
     <string name="copy_khong_the_tuoi_4bd57f" formatted="false">Không thể tưới</string>
     <string name="copy_0_dang_co_tac_dung_f8943e">%1$s đang có tác dụng</string>

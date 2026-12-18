@@ -282,4 +282,29 @@ class AntiClockCheatTest {
         clock.elapsedTime = 10_000L
         assertFalse(engine.canMutateNow())
     }
+
+    @Test
+    fun fertilizerEngineAllowsReuseImmediatelyWhenDurationExpires() {
+        val db = FakeTreeSqlConnection()
+        db.inventory["fertilizer"] = 3L
+        val start = 1_700_006_400_000L
+        val clock = TamperableTestClock(wallTime = start, elapsedTime = 50_000L)
+        val engine = TreeLifecycleEngine(db, clock)
+
+        val id = db.insertTree(1L, "snake")
+        engine.initializeNew(id)
+        assertEquals(TreeWateringResult.WATERED, engine.water(id))
+        assertTrue(engine.fertilize(id, "fertilizer").success) // 4h duration
+        assertEquals(2L, db.inventory["fertilizer"])
+
+        // Still active at +3h -> cannot stack
+        clock.advanceReal(3 * HOUR_MS)
+        assertFalse(engine.fertilize(id, "fertilizer").success)
+        assertEquals(2L, db.inventory["fertilizer"])
+
+        // Duration expired at +4h (well before 24h) -> immediately reusable!
+        clock.advanceReal(HOUR_MS)
+        assertTrue(engine.fertilize(id, "fertilizer").success)
+        assertEquals(1L, db.inventory["fertilizer"])
+    }
 }

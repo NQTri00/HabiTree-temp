@@ -302,7 +302,7 @@
     <string name="copy_0_xu_mon_3dd1cb">%1$d coins/item</string>
     <string name="copy_trong_tui_0_79a061">In inventory: %1$d</string>
     <string name="copy_tuoi_trong_0_gio_dung_lau_dai_7c36d5">Waters for %1$d hours. Reusable.</string>
-    <string name="copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259">%1$s× for %2$d hours. Use on a watered tree, once every 24 hours.</string>
+    <string name="copy_0_trong_1_gio_dung_khi_cay_da_tuoi_mot_lan_moi_24_gi_acf259">%1$s× for %2$d hours. Use on a watered tree; does not stack.</string>
     <string name="copy_0_giai_doan_26f2b4">%1$s · Stages: %2$d</string>
     <string name="copy_tong_13fdba" formatted="false">Total</string>
     <string name="copy_vi_39a29f" formatted="false">Wallet</string>
@@ -933,7 +933,7 @@
     <string name="copy_phan_giau_duong_4c481b" formatted="false">Rich fertilizer</string>
     <string name="copy_phan_cao_cap_7d6d08" formatted="false">Premium fertilizer</string>
     <string name="copy_tuoi_giup_cay_phat_trien_trong_0_gio_dung_cu_dung_la_42bc3f">Waters the tree for %1$d hours. A reusable tool.</string>
-    <string name="copy_tang_toc_0_trong_1_gio_khi_cay_duoc_tuoi_moi_cay_dun_f78504">%1$s× growth for %2$d hours on a watered tree. Use once per tree every 24 hours.</string>
+    <string name="copy_tang_toc_0_trong_1_gio_khi_cay_duoc_tuoi_moi_cay_dun_f78504">%1$s× growth for %2$d hours on a watered tree. Reusable once the active duration ends.</string>
     <string name="copy_giai_doan_0_1_c0a0f8">Stage %1$d/%2$d</string>
     <string name="copy_khong_the_tuoi_4bd57f" formatted="false">Cannot water</string>
     <string name="copy_0_dang_co_tac_dung_f8943e">%1$s is active</string>

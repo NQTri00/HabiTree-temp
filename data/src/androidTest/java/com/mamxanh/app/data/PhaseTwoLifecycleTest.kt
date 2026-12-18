@@ -203,17 +203,17 @@ class PhaseTwoLifecycleTest {
         assertEquals(GROWTH_DAY_UNITS, units(id))
     }
 
-    @Test fun fertilizerCooldownSurvivesEffectExpiration() {
+    @Test fun fertilizerReusableImmediatelyAfterEffectExpires() {
         val id = plant()
         stock("fertilizer", 3)
         game.water(id)
         assertTrue(game.applyFertilizer(id, "fertilizer").success)
-        advance(5 * HOUR_MS)
+        advance(2 * HOUR_MS)
         assertFalse(game.applyFertilizer(id, "fertilizer").success)
         assertEquals(2L, value("SELECT quantity FROM inventory WHERE item='fertilizer'"))
-        advance(19 * HOUR_MS)
-        game.water(id)
+        advance(2 * HOUR_MS)
         assertTrue(game.applyFertilizer(id, "fertilizer").success)
+        assertEquals(1L, value("SELECT quantity FROM inventory WHERE item='fertilizer'"))
     }
 
     @Test fun fertilizerCannotConsumeForMatureOrDeadTrees() {

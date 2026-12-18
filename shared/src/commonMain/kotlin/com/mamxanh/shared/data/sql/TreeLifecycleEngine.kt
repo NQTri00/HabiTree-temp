@@ -332,9 +332,6 @@ class TreeLifecycleEngine(
             ) {
                 return@transaction ActionResult(false, AppText.text(TextKey.CopyCayDangCoTacDungPhanBonKhongTheCongDon1a8a0b))
             }
-            if (r.sim.lastFertilizedAt > 0 && now < r.sim.lastFertilizedAt + DAY_MS) {
-                return@transaction ActionResult(false, AppText.text(TextKey.CopyMoiCayChiDungPhanMotLanTrong24Gio9f8cec))
-            }
             val tier =
                 if (tierId == "AUTO") {
                     FertilizerTier.entries.firstOrNull { number("SELECT quantity FROM inventory WHERE item=?", it.itemId) > 0 }
